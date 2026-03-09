@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History Quiz — MP Police SI/ASI</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C9A84C;--gold2:#A07830;--gold3:#F5E6A3;
+  --bg:#0a0a0a;--bg2:#111111;--bg3:#1a1a1a;
+  --text:#f5f0e8;--text2:#c8bfa8;--text3:#8a7d6a;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;min-height:100vh}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,10,0.96);backdrop-filter:blur(10px);border-bottom:2px solid rgba(201,168,76,0.3);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{font-size:17px;font-weight:800;color:var(--gold);letter-spacing:1px}
+.nav-brand span{color:var(--text2);font-weight:400;font-size:12px;margin-left:8px}
+.nav-stats{display:flex;gap:8px;font-size:12px}
+.ns{background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.25);padding:5px 12px;border-radius:20px;color:var(--text2)}
+.ns b{color:var(--gold)}
+
+/* HERO */
+.hero{padding:95px 24px 55px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(ellipse,rgba(201,168,76,0.06) 0%,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-block;background:linear-gradient(135deg,rgba(201,168,76,0.15),rgba(160,120,48,0.05));border:1px solid rgba(201,168,76,0.35);padding:7px 20px;border-radius:20px;font-size:12px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:22px}
+.hero h1{font-size:clamp(30px,5vw,52px);font-weight:900;margin-bottom:14px;background:linear-gradient(135deg,#F5E6A3 0%,#C9A84C 50%,#A07830 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1}
+.hero p{color:var(--text2);font-size:15px;max-width:520px;margin:0 auto 30px;line-height:1.8}
+.hero-stats{display:flex;justify-content:center;background:rgba(255,255,255,0.03);border:1px solid rgba(201,168,76,0.18);border-radius:14px;padding:18px 28px;max-width:380px;margin:0 auto}
+.stat{text-align:center;padding:0 22px;border-right:1px solid rgba(201,168,76,0.12)}
+.stat:last-child{border-right:none}
+.sn{font-size:28px;font-weight:900;color:var(--gold);display:block}
+.sl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* TOPICS */
+.topics-section{padding:20px 24px 60px;max-width:1100px;margin:0 auto}
+.section-title{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:2px;margin-bottom:18px;padding-left:2px}
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.topic-card{background:var(--bg3);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:22px;cursor:pointer;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);-webkit-tap-highlight-color:rgba(201,168,76,0.2);touch-action:manipulation;user-select:none;-webkit-user-select:none;position:relative;overflow:hidden}
+.topic-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,168,76,0.06),transparent);opacity:0;transition:opacity 0.3s}
+.topic-card:hover{border-color:rgba(201,168,76,0.45);transform:translateY(-4px);box-shadow:0 12px 36px rgba(0,0,0,0.5),0 0 0 1px rgba(201,168,76,0.1)}
+.topic-card:hover::after{opacity:1}
+.topic-card:active{transform:scale(0.96)}
+.topic-card.featured{border-color:rgba(201,168,76,0.35);background:linear-gradient(135deg,rgba(201,168,76,0.09),var(--bg3))}
+.tc-icon{font-size:28px;margin-bottom:12px;display:block;transition:transform 0.3s}
+.topic-card:hover .tc-icon{transform:scale(1.2) rotate(-5deg)}
+.tc-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:5px}
+.tc-count{font-size:12px;color:var(--text3)}
+.tc-bar{height:3px;background:rgba(255,255,255,0.05);border-radius:3px;margin-top:14px}
+.tc-fill{height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:3px;transition:width 1s ease}
+
+/* BOOKMARKS */
+.bk-sec{display:none;max-width:820px;margin:0 auto;padding:0 24px 60px}
+.bk-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.bk-title{font-size:16px;font-weight:700;color:var(--gold)}
+.btn-clr{background:none;border:1px solid rgba(229,57,53,0.35);color:#ef5350;padding:7px 14px;border-radius:8px;font-size:12px;cursor:pointer;touch-action:manipulation;transition:all 0.2s}
+.btn-clr:hover{background:rgba(229,57,53,0.1)}
+.bk-card{background:var(--bg3);border:1px solid rgba(255,255,255,0.06);border-left:3px solid var(--gold2);border-radius:10px;padding:16px;margin-bottom:12px;animation:fadeIn 0.4s ease}
+.bq{font-size:14px;color:var(--text);margin-bottom:8px;line-height:1.6;font-weight:500}
+.ba{font-size:13px;color:#4caf50;margin-bottom:6px;font-weight:600}
+.be{font-size:12px;color:var(--text2);line-height:1.6}
+
+/* FOOTER */
+footer{text-align:center;padding:40px 24px;border-top:1px solid rgba(255,255,255,0.05);color:var(--text3);font-size:12px;line-height:2}
+footer span{color:var(--gold);font-weight:600}
+
+/* QUIZ OVERLAY */
+.quiz-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.93);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.quiz-modal{background:var(--bg2);border:1px solid rgba(201,168,76,0.25);border-radius:18px;width:100%;max-width:620px;padding:28px;animation:modalIn 0.4s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 24px 80px rgba(0,0,0,0.6)}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.quiz-topic-name{font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:1.5px}
+.timer-box{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;transition:all 0.3s}
+.timer-box.danger{background:rgba(229,57,53,0.18);border-color:rgba(229,57,53,0.5);animation:tpulse 0.5s infinite alternate}
+#tnum{font-weight:800;min-width:20px;text-align:center;font-size:15px}
+.timer-box.danger #tnum{color:#ff5252}
+.quit-btn{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text3);font-size:16px;cursor:pointer;padding:6px 10px;border-radius:8px;touch-action:manipulation;transition:all 0.2s}
+.quit-btn:hover{background:rgba(229,57,53,0.15);border-color:rgba(229,57,53,0.3);color:#ef5350}
+
+/* PROGRESS */
+.prog{height:4px;background:rgba(255,255,255,0.06);border-radius:4px;margin-bottom:6px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold),#F5E6A3);border-radius:4px;transition:width 0.5s ease;position:relative;overflow:hidden}
+.prog-fill::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent);animation:shine 2s infinite}
+.prog-text{font-size:11px;color:var(--text3);text-align:right;margin-bottom:18px;font-weight:500}
+
+/* SCORE ROW */
+.score-row{display:flex;gap:8px;margin-bottom:20px}
+.score-row b{flex:1;text-align:center;padding:9px 6px;border-radius:10px;font-size:12px;font-weight:600}
+.sr{background:rgba(39,174,96,0.12);border:1px solid rgba(39,174,96,0.25);color:#4caf50}
+.sw{background:rgba(229,57,53,0.12);border:1px solid rgba(229,57,53,0.25);color:#ef5350}
+.ss{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:var(--text3)}
+
+/* QUESTION */
+.q-num{font-size:11px;color:var(--gold);margin-bottom:8px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700}
+.q-text{font-size:15px;line-height:1.8;color:var(--text);margin-bottom:18px;padding:16px 18px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.06);border-left:4px solid var(--gold);border-radius:10px;font-weight:500}
+
+/* OPTIONS */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.opt{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);color:var(--text);padding:13px 15px;border-radius:11px;cursor:pointer;font-size:13px;text-align:left;transition:all 0.2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;width:100%;font-weight:500;line-height:1.4}
+.opt:hover:not(:disabled){background:rgba(201,168,76,0.1);border-color:rgba(201,168,76,0.4);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.3)}
+.opt:active:not(:disabled){transform:scale(0.97)}
+.opt.correct{background:rgba(39,174,96,0.18);border-color:rgba(39,174,96,0.6);color:#66bb6a;box-shadow:0 0 20px rgba(39,174,96,0.25);font-weight:600}
+.opt.wrong{background:rgba(229,57,53,0.18);border-color:rgba(229,57,53,0.6);color:#ef5350;box-shadow:0 0 20px rgba(229,57,53,0.25);font-weight:600}
+.opt:disabled{cursor:not-allowed;opacity:0.72}
+
+/* HINT BOX */
+.hint-box{display:none;background:linear-gradient(135deg,rgba(201,168,76,0.12),rgba(160,120,48,0.06));border:1px solid rgba(201,168,76,0.3);border-radius:10px;padding:12px 16px;font-size:13px;color:#F5E6A3;margin-bottom:12px;font-weight:500;animation:fadeIn 0.3s ease}
+
+/* EXPLANATION BOX */
+.exp-box{display:none;background:rgba(255,255,255,0.03);border:1px solid rgba(201,168,76,0.2);border-left:4px solid var(--gold2);border-radius:10px;padding:16px 18px;font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:16px;animation:fadeIn 0.4s ease}
+.exp-lbl{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;font-weight:700;display:flex;align-items:center;gap:6px}
+
+/* ACTION BUTTONS */
+.actions{display:flex;gap:8px;margin-bottom:12px}
+.btn-h,.btn-b,.btn-s{flex:1;padding:11px 8px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;transition:all 0.2s;letter-spacing:0.5px}
+.btn-h:hover{border-color:rgba(201,168,76,0.4);color:var(--gold);background:rgba(201,168,76,0.08)}
+.btn-b:hover{border-color:rgba(201,168,76,0.4);color:var(--gold);background:rgba(201,168,76,0.08)}
+.btn-s:hover{border-color:rgba(229,57,53,0.4);color:#ef5350;background:rgba(229,57,53,0.08)}
+
+/* NEXT BUTTON — ATTRACTIVE */
+.btn-next{display:none;width:100%;padding:16px;background:linear-gradient(135deg,#A07830 0%,#C9A84C 50%,#F5E6A3 100%);color:#0a0a0a;border:none;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;letter-spacing:1px;position:relative;overflow:hidden;transition:all 0.3s;box-shadow:0 6px 24px rgba(201,168,76,0.4)}
+.btn-next::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);transition:left 0.4s}
+.btn-next:hover::before{left:100%}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(201,168,76,0.5)}
+.btn-next:active{transform:scale(0.97)}
+.nxt-arrow{display:inline-block;margin-left:8px;font-size:18px;animation:arrowPulse 1s infinite}
+
+/* RESULT OVERLAY */
+.result-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.96);backdrop-filter:blur(14px);align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.result-modal{background:var(--bg2);border:1px solid rgba(201,168,76,0.3);border-radius:22px;width:100%;max-width:500px;padding:38px 28px;text-align:center;animation:modalIn 0.5s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 32px 100px rgba(0,0,0,0.7)}
+.r-emoji{font-size:56px;margin-bottom:12px;display:block;animation:bounce 0.8s ease}
+.r-title{font-size:22px;font-weight:900;color:var(--gold);margin-bottom:8px;letter-spacing:1px}
+.r-score{font-size:68px;font-weight:900;background:linear-gradient(135deg,#F5E6A3,#C9A84C,#A07830);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin:16px 0;display:block;animation:scoreAnim 0.8s cubic-bezier(0.34,1.56,0.64,1)}
+.r-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}
+.rs{background:rgba(255,255,255,0.04);border:1px solid rgba(201,168,76,0.15);border-radius:12px;padding:14px 6px;transition:transform 0.2s}
+.rs:hover{transform:scale(1.05)}
+.rsn{font-size:22px;font-weight:900;color:var(--gold)}
+.rsl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-top:3px}
+.r-msg{font-size:14px;color:var(--text2);line-height:1.7;margin:16px 0 24px;padding:14px 18px;background:rgba(201,168,76,0.07);border:1px solid rgba(201,168,76,0.18);border-radius:12px}
+.r-btns{display:flex;gap:12px}
+.btn-gold{flex:1;padding:15px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0a0a0a;border:none;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;touch-action:manipulation;letter-spacing:0.5px;transition:all 0.2s;box-shadow:0 4px 16px rgba(201,168,76,0.3)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,168,76,0.4)}
+.btn-outline{flex:1;padding:15px;background:transparent;color:var(--text2);border:1px solid rgba(255,255,255,0.15);border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation;transition:all 0.2s}
+.btn-outline:hover{border-color:rgba(201,168,76,0.4);color:var(--gold);background:rgba(201,168,76,0.06)}
+
+/* ANIMATIONS */
+@keyframes modalIn{from{opacity:0;transform:scale(0.85) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tpulse{from{box-shadow:0 0 0 rgba(229,57,53,0)}to{box-shadow:0 0 16px rgba(229,57,53,0.5)}}
+@keyframes bounce{0%,100%{transform:scale(1)}40%{transform:scale(1.25)}70%{transform:scale(0.95)}}
+@keyframes scoreAnim{from{opacity:0;transform:scale(0.3)}to{opacity:1;transform:scale(1)}}
+@keyframes shine{to{left:100%}}
+@keyframes arrowPulse{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+/* MOBILE */
+@media(max-width:600px){
+  .opts{grid-template-columns:1fr}
+  .actions{gap:6px}
+  .btn-h,.btn-b,.btn-s{padding:10px 6px;font-size:11px}
+  .r-stats{grid-template-columns:repeat(2,1fr)}
+  .nav-stats{gap:4px}
+  .hero-stats{flex-wrap:wrap;gap:10px;padding:14px}
+  .stat{border-right:none;padding:6px 16px}
+  .topic-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .quiz-modal{padding:18px}
+  .q-text{font-size:14px;padding:13px}
+}
+</style>
+
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-brand">📜 History <span>MP Police SI/ASI</span></div>
+  <div class="nav-stats">
+    <div class="ns">✅ <b id="nav-correct">0</b></div>
+    <div class="ns">❌ <b id="nav-wrong">0</b></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">MP Police SI/ASI Exam</div>
+  <h1>History Quiz</h1>
+  <p>इतिहास की पक्की तैयारी — 180+ प्रश्न, 6 Topics, Timer के साथ</p>
+  <div class="hero-stats">
+    <div class="stat"><span class="sn">180+</span><span class="sl">Questions</span></div>
+    <div class="stat"><span class="sn">6</span><span class="sl">Topics</span></div>
+    <div class="stat"><span class="sn">30s</span><span class="sl">Per Q</span></div>
+  </div>
+</section>
+
+<!-- TOPICS -->
+<section class="topics-section" id="topics">
+  <div class="section-title">Topic चुनो — Quiz शुरू करो</div>
+  <div class="topic-grid">
+    <div class="topic-card featured" onclick="startQuiz('all')">
+      <span class="tc-icon">🎯</span>
+      <div class="tc-name">सभी Topics — Mixed</div>
+      <div class="tc-count">180+ Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:100%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('ancient')">
+      <span class="tc-icon">🏛️</span>
+      <div class="tc-name">Ancient History (प्राचीन)</div>
+      <div class="tc-count">30 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:30%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('medieval')">
+      <span class="tc-icon">🕌</span>
+      <div class="tc-name">Medieval History (मध्यकाल)</div>
+      <div class="tc-count">30 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:30%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('modern')">
+      <span class="tc-icon">🏭</span>
+      <div class="tc-name">Modern History (आधुनिक)</div>
+      <div class="tc-count">30 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:30%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('mp_history')">
+      <span class="tc-icon">🗺️</span>
+      <div class="tc-name">MP History (MP इतिहास)</div>
+      <div class="tc-count">30 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:30%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('freedom')">
+      <span class="tc-icon">🇮🇳</span>
+      <div class="tc-name">Freedom Struggle (स्वतंत्रता)</div>
+      <div class="tc-count">30 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:30%"></div></div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('world')">
+      <span class="tc-icon">🌍</span>
+      <div class="tc-name">World History (विश्व)</div>
+      <div class="tc-count">30 Questions</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:30%"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKMARKS -->
+<section class="bk-sec" id="bk-sec">
+  <div class="bk-hdr">
+    <div class="bk-title">🔖 Bookmarked Questions</div>
+    <button class="btn-clr" onclick="clearBK()">🗑️ Clear All</button>
+  </div>
+  <div id="bk-list"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>📜 <span>History Quiz</span> — MP Police SI/ASI Preparation</div>
+  <div>रोज Practice करो • इतिहास याद रहेगा 💪</div>
+</footer>
+
+<!-- QUIZ MODAL -->
+<div class="quiz-overlay" id="qo">
+  <div class="quiz-modal">
+    <div class="quiz-header">
+      <div class="quiz-topic-name" id="qtname">History Quiz</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="timer-box" id="tbox">⏱️ <span id="tnum">30</span>s</div>
+        <button class="quit-btn" onclick="quitQ()">✕</button>
+      </div>
+    </div>
+    <div class="prog"><div class="prog-fill" id="pf" style="width:0%"></div></div>
+    <div class="prog-text" id="pt">Question 1 of 30</div>
+    <div class="score-row">
+      <b class="sr">✅ <span id="sc">0</span> सही</b>
+      <b class="sw">❌ <span id="sw2">0</span> गलत</b>
+      <b class="ss">⏭️ <span id="sk">0</span> Skip</b>
+    </div>
+    <div class="q-num" id="qnum">Q.1</div>
+    <div class="q-text" id="qtext"></div>
+    <div class="hint-box" id="hbox"></div>
+    <div class="opts">
+      <button class="opt" id="o0" onclick="selAns(0)"></button>
+      <button class="opt" id="o1" onclick="selAns(1)"></button>
+      <button class="opt" id="o2" onclick="selAns(2)"></button>
+      <button class="opt" id="o3" onclick="selAns(3)"></button>
+    </div>
+    <div class="exp-box" id="ebox">
+      <div class="exp-lbl">📖 Explanation</div>
+      <div id="etext"></div>
+    </div>
+    <div class="actions">
+      <button class="btn-h" onclick="showHint()">💡 Hint</button>
+      <button class="btn-b" onclick="bookmarkQ()">🔖 Save</button>
+      <button class="btn-s" onclick="skipQ()">⏭️ Skip</button>
+    </div>
+    <button class="btn-next" id="nxt" onclick="nextQ()">
+      अगला प्रश्न <span class="nxt-arrow">➜</span>
+    </button>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="result-overlay" id="ro">
+  <div class="result-modal">
+    <span class="r-emoji" id="remoji">🏆</span>
+    <div class="r-title" id="rtitle">शानदार!</div>
+    <span class="r-score" id="rscore">0%</span>
+    <div class="r-stats">
+      <div class="rs"><div class="rsn" id="rrc">0</div><div class="rsl">✅ सही</div></div>
+      <div class="rs"><div class="rsn" id="rrw">0</div><div class="rsl">❌ गलत</div></div>
+      <div class="rs"><div class="rsn" id="rrs">0</div><div class="rsl">⏭️ Skip</div></div>
+      <div class="rs"><div class="rsn" id="rrt">0</div><div class="rsl">⏱️ Sec</div></div>
+    </div>
+    <div class="r-msg" id="rmsg"></div>
+    <div class="r-btns">
+      <button class="btn-gold" onclick="retryQ()">🔄 फिर से</button>
+      <button class="btn-outline" onclick="closeR()">📚 Topics</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var DB={
+ancient:[
+{q:"सिंधु घाटी सभ्यता की खोज किस वर्ष हुई?",opts:["1920","1921","1922","1923"],ans:1,exp:"1921 में रायबहादुर दयाराम साहनी ने हड़प्पा की खोज की। यह विश्व की प्राचीनतम सभ्यताओं में से एक है।",hint:"1921"},
+{q:"हड़प्पा सभ्यता का सबसे बड़ा स्थल कौन सा है?",opts:["हड़प्पा","मोहनजोदड़ो","राखीगढ़ी","कालीबंगा"],ans:2,exp:"राखीगढ़ी (हरियाणा) हड़प्पा सभ्यता का सबसे बड़ा ज्ञात स्थल है। यह हिसार जिले में स्थित है।",hint:"राखीगढ़ी"},
+{q:"ऋग्वेद में कितने मंडल हैं?",opts:["8","9","10","12"],ans:2,exp:"ऋग्वेद में 10 मंडल, 1028 सूक्त और 10,462 ऋचाएं हैं। यह सबसे प्राचीन वेद है।",hint:"10"},
+{q:"महावीर स्वामी का जन्म कहाँ हुआ था?",opts:["पाटलिपुत्र","वैशाली","कुण्डग्राम","राजगृह"],ans:2,exp:"महावीर स्वामी का जन्म 599 ई.पू. में वैशाली के कुण्डग्राम में हुआ। वे जैन धर्म के 24वें तीर्थंकर थे।",hint:"कुण्डग्राम"},
+{q:"बुद्ध को ज्ञान प्राप्ति कहाँ हुई?",opts:["सारनाथ","कुशीनगर","बोधगया","कपिलवस्तु"],ans:2,exp:"गौतम बुद्ध को बोधगया (बिहार) में पीपल वृक्ष के नीचे ज्ञान प्राप्त हुआ। इस वृक्ष को बोधि वृक्ष कहते हैं।",hint:"बोधगया"},
+{q:"मगध साम्राज्य की प्रथम राजधानी कौन सी थी?",opts:["पाटलिपुत्र","राजगृह","वैशाली","नालंदा"],ans:1,exp:"मगध साम्राज्य की प्रथम राजधानी राजगृह (राजगिरि) थी। बाद में उदयिन ने पाटलिपुत्र को राजधानी बनाया।",hint:"राजगृह"},
+{q:"चंद्रगुप्त मौर्य का गुरु कौन था?",opts:["बृहस्पति","चाणक्य","पाणिनी","आर्यभट्ट"],ans:1,exp:"चाणक्य (कौटिल्य/विष्णुगुप्त) चंद्रगुप्त मौर्य के गुरु और प्रधानमंत्री थे। उन्होंने अर्थशास्त्र की रचना की।",hint:"चाणक्य"},
+{q:"अशोक ने कलिंग युद्ध कब लड़ा?",opts:["261 ई.पू.","265 ई.पू.","268 ई.पू.","272 ई.पू."],ans:0,exp:"261 ई.पू. में अशोक ने कलिंग युद्ध लड़ा। इस युद्ध की भीषण हिंसा देखकर उन्होंने बौद्ध धर्म अपनाया।",hint:"261 ई.पू."},
+{q:"गुप्त साम्राज्य का संस्थापक कौन था?",opts:["चंद्रगुप्त I","समुद्रगुप्त","श्रीगुप्त","कुमारगुप्त"],ans:2,exp:"गुप्त वंश का संस्थापक श्रीगुप्त था (240-280 ई.)। चंद्रगुप्त I ने इसे महाशक्ति बनाया।",hint:"श्रीगुप्त"},
+{q:"आर्यभट्ट ने किस ग्रंथ की रचना की?",opts:["सूर्यसिद्धांत","आर्यभट्टीयम","पंचसिद्धांतिका","बृहत्संहिता"],ans:1,exp:"आर्यभट्ट ने 499 ई. में आर्यभट्टीयम की रचना की। उन्होंने शून्य और पाई (π) का मान बताया।",hint:"आर्यभट्टीयम"},
+{q:"नालंदा विश्वविद्यालय की स्थापना किसने की?",opts:["चंद्रगुप्त II","कुमारगुप्त I","स्कंदगुप्त","समुद्रगुप्त"],ans:1,exp:"कुमारगुप्त I (415-455 ई.) ने नालंदा विश्वविद्यालय की स्थापना की। यह प्राचीन विश्व का सबसे बड़ा विश्वविद्यालय था।",hint:"कुमारगुप्त I"},
+{q:"'भारत का नेपोलियन' किसे कहा जाता है?",opts:["चंद्रगुप्त मौर्य","अशोक","समुद्रगुप्त","चंद्रगुप्त II"],ans:2,exp:"समुद्रगुप्त को 'भारत का नेपोलियन' कहा जाता है। उन्होंने 335-375 ई. तक शासन किया और अनेक राज्यों पर विजय प्राप्त की।",hint:"समुद्रगुप्त"},
+{q:"हड़प्पा सभ्यता में बंदरगाह नगर कौन सा था?",opts:["हड़प्पा","मोहनजोदड़ो","लोथल","कालीबंगा"],ans:2,exp:"लोथल (गुजरात) हड़प्पा सभ्यता का प्रमुख बंदरगाह नगर था। यहाँ डॉकयार्ड के अवशेष मिले हैं।",hint:"लोथल"},
+{q:"प्रथम बौद्ध संगीति कहाँ हुई?",opts:["पाटलिपुत्र","वैशाली","राजगृह","कश्मीर"],ans:2,exp:"प्रथम बौद्ध संगीति 483 ई.पू. में राजगृह में हुई। इसकी अध्यक्षता महाकश्यप ने की।",hint:"राजगृह"},
+{q:"चाणक्य द्वारा लिखित ग्रंथ कौन सा है?",opts:["मनुस्मृति","अर्थशास्त्र","रामायण","महाभारत"],ans:1,exp:"चाणक्य (कौटिल्य) ने अर्थशास्त्र लिखा। इसमें राज्य प्रशासन, अर्थव्यवस्था और युद्धनीति का वर्णन है।",hint:"अर्थशास्त्र"},
+{q:"अजंता की गुफाएं किस राज्य में हैं?",opts:["मध्य प्रदेश","महाराष्ट्र","गुजरात","राजस्थान"],ans:1,exp:"अजंता की गुफाएं महाराष्ट्र के औरंगाबाद जिले में हैं। ये बौद्ध धर्म से संबंधित हैं और UNESCO विश्व धरोहर हैं।",hint:"महाराष्ट्र"},
+{q:"सांची स्तूप का निर्माण किसने करवाया?",opts:["चंद्रगुप्त","अशोक","बिंदुसार","कनिष्क"],ans:1,exp:"सांची स्तूप का निर्माण सम्राट अशोक ने तीसरी शताब्दी ई.पू. में करवाया। यह मध्य प्रदेश में स्थित है।",hint:"अशोक"},
+{q:"'भारतीय इतिहास का स्वर्णकाल' किस वंश को कहते हैं?",opts:["मौर्य","गुप्त","कुषाण","सातवाहन"],ans:1,exp:"गुप्त काल (320-550 ई.) को भारतीय इतिहास का स्वर्णकाल कहते हैं। इस काल में विज्ञान, कला और साहित्य का अभूतपूर्व विकास हुआ।",hint:"गुप्त"},
+{q:"कालिदास किस शासक के दरबार में थे?",opts:["अशोक","समुद्रगुप्त","चंद्रगुप्त II","कुमारगुप्त"],ans:2,exp:"कालिदास चंद्रगुप्त II (विक्रमादित्य) के नवरत्नों में से एक थे। उन्होंने अभिज्ञानशाकुंतलम, मेघदूत जैसी रचनाएं लिखीं।",hint:"चंद्रगुप्त II"},
+{q:"जैन धर्म के प्रथम तीर्थंकर कौन थे?",opts:["महावीर","पार्श्वनाथ","ऋषभदेव","नेमिनाथ"],ans:2,exp:"ऋषभदेव (आदिनाथ) जैन धर्म के प्रथम तीर्थंकर थे। महावीर 24वें और अंतिम तीर्थंकर थे।",hint:"ऋषभदेव"},
+{q:"बौद्ध धर्म का पवित्र ग्रंथ कौन सा है?",opts:["आगम","त्रिपिटक","जातक","धम्मपद"],ans:1,exp:"त्रिपिटक बौद्ध धर्म का पवित्र ग्रंथ है। इसके तीन भाग हैं: विनय पिटक, सुत्त पिटक और अभिधम्म पिटक।",hint:"त्रिपिटक"},
+{q:"सिकंदर भारत कब आया?",opts:["326 ई.पू.","323 ई.पू.","327 ई.पू.","330 ई.पू."],ans:0,exp:"सिकंदर 326 ई.पू. में भारत आया। उसने झेलम नदी के किनारे पोरस को हराया (हाइडेस्पीज का युद्ध)।",hint:"326 ई.पू."},
+{q:"विक्रमादित्य की राजधानी कहाँ थी?",opts:["पाटलिपुत्र","उज्जयिनी","मथुरा","तक्षशिला"],ans:1,exp:"विक्रमादित्य (चंद्रगुप्त II) की राजधानी उज्जयिनी (उज्जैन) थी। मध्य प्रदेश में स्थित यह नगर आज भी प्रसिद्ध है।",hint:"उज्जयिनी"},
+{q:"महाभारत का युद्ध किस स्थान पर हुआ?",opts:["मथुरा","हस्तिनापुर","कुरुक्षेत्र","पानीपत"],ans:2,exp:"महाभारत का युद्ध कुरुक्षेत्र (हरियाणा) में हुआ। यह पांडवों और कौरवों के बीच 18 दिनों तक चला।",hint:"कुरुक्षेत्र"},
+{q:"अशोक के शिलालेख किस लिपि में लिखे हैं?",opts:["देवनागरी","संस्कृत","ब्राह्मी","खरोष्ठी"],ans:2,exp:"अशोक के अधिकांश शिलालेख ब्राह्मी लिपि में लिखे हैं। उत्तर-पश्चिम के कुछ शिलालेख खरोष्ठी में भी हैं।",hint:"ब्राह्मी"},
+{q:"'इंडिका' पुस्तक किसने लिखी?",opts:["फाह्यान","ह्वेनसांग","मेगस्थनीज","अलबेरूनी"],ans:2,exp:"मेगस्थनीज ने 'इंडिका' लिखी। वे चंद्रगुप्त मौर्य के दरबार में यूनानी राजदूत थे।",hint:"मेगस्थनीज"},
+{q:"पाणिनी किस विषय के विद्वान थे?",opts:["गणित","खगोल","व्याकरण","चिकित्सा"],ans:2,exp:"पाणिनी संस्कृत व्याकरण के महान विद्वान थे। उन्होंने 'अष्टाध्यायी' लिखी जो संस्कृत व्याकरण का आधार ग्रंथ है।",hint:"व्याकरण"},
+{q:"चरक किस क्षेत्र में प्रसिद्ध थे?",opts:["गणित","आयुर्वेद","खगोल","दर्शन"],ans:1,exp:"चरक आयुर्वेद के महान विद्वान थे। उन्होंने 'चरक संहिता' लिखी जो आयुर्वेद का प्रमुख ग्रंथ है।",hint:"आयुर्वेद"},
+{q:"कुषाण वंश का सबसे प्रतापी राजा कौन था?",opts:["कुजुल कडफिसेस","कनिष्क","विमा कडफिसेस","हुविष्क"],ans:1,exp:"कनिष्क कुषाण वंश का सबसे प्रतापी राजा था। उसने बौद्ध धर्म को संरक्षण दिया और चतुर्थ बौद्ध संगीति बुलाई।",hint:"कनिष्क"},
+{q:"हड़प्पा सभ्यता के लोगों की मुख्य फसल कौन सी थी?",opts:["चावल","गेहूं और जौ","ज्वार","मक्का"],ans:1,exp:"हड़प्पा सभ्यता के लोगों की मुख्य फसलें गेहूं और जौ थीं। कपास की खेती भी की जाती थी — यह विश्व में पहली बार थी।",hint:"गेहूं और जौ"},
+{q:"वैदिक काल में सबसे महत्वपूर्ण नदी कौन सी थी?",opts:["गंगा","यमुना","सरस्वती","सिंधु"],ans:2,exp:"ऋग्वेद में सरस्वती नदी को सबसे पवित्र और महत्वपूर्ण नदी बताया गया है। इसे 'नदियों की माता' कहा गया है।",hint:"सरस्वती"}
+],
+medieval:[
+{q:"दिल्ली सल्तनत की स्थापना किसने की?",opts:["मुहम्मद गोरी","कुतुबुद्दीन ऐबक","इल्तुतमिश","रजिया सुल्तान"],ans:1,exp:"कुतुबुद्दीन ऐबक ने 1206 ई. में दिल्ली सल्तनत की स्थापना की। वे मुहम्मद गोरी के दास थे और गुलाम वंश के संस्थापक थे।",hint:"कुतुबुद्दीन ऐबक"},
+{q:"कुतुब मीनार का निर्माण किसने शुरू किया?",opts:["कुतुबुद्दीन ऐबक","इल्तुतमिश","फिरोज शाह","बलबन"],ans:0,exp:"कुतुब मीनार का निर्माण कुतुबुद्दीन ऐबक ने 1193 ई. में शुरू किया। इल्तुतमिश ने इसे पूर्ण किया। यह 72.5 मीटर ऊंची है।",hint:"कुतुबुद्दीन ऐबक"},
+{q:"पानीपत का प्रथम युद्ध कब हुआ?",opts:["1526","1556","1761","1527"],ans:0,exp:"पानीपत का प्रथम युद्ध 1526 ई. में बाबर और इब्राहिम लोदी के बीच हुआ। बाबर ने जीतकर मुगल वंश की नींव रखी।",hint:"1526"},
+{q:"अकबर का वित्त मंत्री कौन था?",opts:["बीरबल","टोडरमल","अबुल फजल","भगवान दास"],ans:1,exp:"राजा टोडरमल अकबर के वित्त मंत्री थे। उन्होंने भूमि माप और कर व्यवस्था (दहसाला प्रणाली) में सुधार किए।",hint:"टोडरमल"},
+{q:"'आइन-ए-अकबरी' किसने लिखी?",opts:["बीरबल","अबुल फजल","बदायूंनी","फैजी"],ans:1,exp:"अबुल फजल ने 'आइन-ए-अकबरी' और 'अकबरनामा' लिखी। ये अकबर के शासनकाल का विस्तृत विवरण है।",hint:"अबुल फजल"},
+{q:"ताजमहल का निर्माण किसने करवाया?",opts:["अकबर","जहाँगीर","शाहजहाँ","औरंगजेब"],ans:2,exp:"शाहजहाँ ने 1631-1653 ई. में अपनी पत्नी मुमताज महल की याद में ताजमहल बनवाया। इसे उस्ताद अहमद लाहौरी ने डिजाइन किया।",hint:"शाहजहाँ"},
+{q:"विजयनगर साम्राज्य की स्थापना किसने की?",opts:["कृष्णदेवराय","हरिहर और बुक्का","देवराय I","विरूपाक्ष"],ans:1,exp:"हरिहर और बुक्का ने 1336 ई. में विजयनगर साम्राज्य की स्थापना की। इसकी राजधानी हम्पी थी।",hint:"हरिहर और बुक्का"},
+{q:"'रामचरितमानस' की रचना किसने की?",opts:["वाल्मीकि","तुलसीदास","सूरदास","कबीरदास"],ans:1,exp:"तुलसीदास ने 1574-77 ई. में अवधी भाषा में रामचरितमानस की रचना की। यह अयोध्या में रहते हुए लिखी गई।",hint:"तुलसीदास"},
+{q:"खिलजी वंश का सबसे शक्तिशाली सुल्तान कौन था?",opts:["जलालुद्दीन खिलजी","अलाउद्दीन खिलजी","कुतुबुद्दीन मुबारक","मुबारक खिलजी"],ans:1,exp:"अलाउद्दीन खिलजी (1296-1316) खिलजी वंश का सबसे शक्तिशाली सुल्तान था। उसने बाजार नियंत्रण नीति लागू की।",hint:"अलाउद्दीन खिलजी"},
+{q:"मुगल वंश का अंतिम शासक कौन था?",opts:["शाह आलम II","अकबर II","बहादुर शाह जफर","जहाँगीर"],ans:2,exp:"बहादुर शाह जफर (1837-1857) मुगल वंश के अंतिम शासक थे। 1857 की क्रांति के बाद अंग्रेजों ने उन्हें रंगून निर्वासित किया।",hint:"बहादुर शाह जफर"},
+{q:"पानीपत का द्वितीय युद्ध कब हुआ?",opts:["1526","1556","1761","1576"],ans:1,exp:"पानीपत का द्वितीय युद्ध 1556 ई. में अकबर (बैरम खान) और हेमू के बीच हुआ। अकबर की जीत हुई।",hint:"1556"},
+{q:"शेरशाह सूरी ने कौन सी सड़क बनवाई?",opts:["राजपथ","ग्रैंड ट्रंक रोड","शाही मार्ग","उत्तर मार्ग"],ans:1,exp:"शेरशाह सूरी ने ग्रैंड ट्रंक रोड (GT Road) का निर्माण करवाया। यह पेशावर से ढाका तक 2400 किमी लंबी है।",hint:"ग्रैंड ट्रंक रोड"},
+{q:"भक्ति आंदोलन के प्रमुख संत कौन थे?",opts:["रामानुज","कबीर","मीराबाई","सभी"],ans:3,exp:"भक्ति आंदोलन में रामानुज, रामानंद, कबीर, मीराबाई, तुकाराम, चैतन्य महाप्रभु सभी प्रमुख संत थे।",hint:"सभी"},
+{q:"हुमायूं की मृत्यु कैसे हुई?",opts:["युद्ध में","पुस्तकालय की सीढ़ी से गिरकर","बीमारी से","जहर से"],ans:1,exp:"हुमायूं की मृत्यु 1556 ई. में दिल्ली के दीनपनाह पुस्तकालय की सीढ़ियों से गिरकर हुई।",hint:"सीढ़ी से गिरकर"},
+{q:"मराठा साम्राज्य के संस्थापक कौन थे?",opts:["बाजीराव I","शिवाजी","बालाजी विश्वनाथ","संभाजी"],ans:1,exp:"छत्रपति शिवाजी महाराज ने 1674 ई. में मराठा साम्राज्य की स्थापना की। उन्होंने रायगढ़ को राजधानी बनाया।",hint:"शिवाजी"},
+{q:"अकबर ने 'दीन-ए-इलाही' की स्थापना कब की?",opts:["1575","1579","1582","1585"],ans:2,exp:"अकबर ने 1582 ई. में दीन-ए-इलाही धर्म की स्थापना की। इसमें इस्लाम, हिंदू, ईसाई, पारसी धर्मों के तत्व थे।",hint:"1582"},
+{q:"'तुजुक-ए-बाबरी' (बाबरनामा) किस भाषा में लिखी गई?",opts:["फारसी","अरबी","तुर्की","उर्दू"],ans:2,exp:"बाबर ने अपनी आत्मकथा 'तुजुक-ए-बाबरी' तुर्की (चगताई) भाषा में लिखी। बाद में इसका फारसी अनुवाद हुआ।",hint:"तुर्की"},
+{q:"कृष्णदेवराय किस साम्राज्य के शासक थे?",opts:["बहमनी","विजयनगर","मैसूर","देवगिरि"],ans:1,exp:"कृष्णदेवराय (1509-1529) विजयनगर साम्राज्य के सबसे महान शासक थे। उनके दरबार में 'अष्टदिग्गज' नामक आठ तेलुगु कवि थे।",hint:"विजयनगर"},
+{q:"चित्तौड़गढ़ का प्रथम जौहर कब हुआ?",opts:["1303","1534","1568","1576"],ans:0,exp:"1303 ई. में अलाउद्दीन खिलजी के आक्रमण के समय रानी पद्मिनी के नेतृत्व में चित्तौड़गढ़ का प्रथम जौहर हुआ।",hint:"1303"},
+{q:"सूफी आंदोलन में चिश्ती संप्रदाय के संस्थापक कौन थे?",opts:["निजामुद्दीन औलिया","मोइनुद्दीन चिश्ती","कुतुबुद्दीन बख्तियार","फरीदुद्दीन"],ans:1,exp:"मोइनुद्दीन चिश्ती (ख्वाजा गरीब नवाज) ने भारत में चिश्ती सूफी संप्रदाय की स्थापना की। उनकी दरगाह अजमेर में है।",hint:"मोइनुद्दीन चिश्ती"},
+{q:"हल्दीघाटी का युद्ध कब हुआ?",opts:["1576","1526","1556","1600"],ans:0,exp:"हल्दीघाटी का युद्ध 1576 ई. में महाराणा प्रताप और अकबर के सेनापति मानसिंह के बीच हुआ। प्रताप ने हार नहीं मानी।",hint:"1576"},
+{q:"इब्नबतूता किस शासक के समय भारत आया?",opts:["अकबर","मुहम्मद बिन तुगलक","फिरोज शाह","बलबन"],ans:1,exp:"मोरक्को यात्री इब्नबतूता 1333 ई. में मुहम्मद बिन तुगलक के शासनकाल में भारत आया। उसने 'रिहला' लिखी।",hint:"मुहम्मद बिन तुगलक"},
+{q:"दिल्ली को राजधानी से बदलकर दौलताबाद कब किया गया?",opts:["1327","1320","1333","1340"],ans:0,exp:"मुहम्मद बिन तुगलक ने 1327 ई. में राजधानी दिल्ली से दौलताबाद (महाराष्ट्र) स्थानांतरित की। यह एक असफल निर्णय था।",hint:"1327"},
+{q:"गुरु नानक देव जी का जन्म कब हुआ?",opts:["1469","1479","1499","1439"],ans:0,exp:"गुरु नानक देव जी का जन्म 1469 ई. में ननकाना साहिब (अब पाकिस्तान) में हुआ। वे सिख धर्म के संस्थापक थे।",hint:"1469"},
+{q:"औरंगजेब की मृत्यु कब हुई?",opts:["1700","1705","1707","1710"],ans:2,exp:"औरंगजेब की मृत्यु 1707 ई. में अहमदनगर में हुई। उनके शासनकाल में मुगल साम्राज्य का सबसे अधिक विस्तार हुआ।",hint:"1707"},
+{q:"तराइन का प्रथम युद्ध किनके बीच हुआ?",opts:["मुहम्मद गोरी और पृथ्वीराज","अकबर और हेमू","बाबर और लोदी","घोरी और जयचंद"],ans:0,exp:"तराइन का प्रथम युद्ध 1191 ई. में मुहम्मद गोरी और पृथ्वीराज चौहान के बीच हुआ। पृथ्वीराज जीते।",hint:"मुहम्मद गोरी और पृथ्वीराज"},
+{q:"मुगल काल में 'मनसबदारी प्रथा' किसने शुरू की?",opts:["बाबर","हुमायूं","अकबर","शाहजहाँ"],ans:2,exp:"अकबर ने मनसबदारी प्रथा शुरू की। इसमें सैनिक और प्रशासनिक रैंक एक साथ दिया जाता था।",hint:"अकबर"},
+{q:"'पृथ्वीराज रासो' के रचयिता कौन हैं?",opts:["तुलसीदास","चंदबरदाई","कबीरदास","जायसी"],ans:1,exp:"चंदबरदाई ने 'पृथ्वीराज रासो' लिखी। यह पृथ्वीराज चौहान की वीरता का वर्णन करती है।",hint:"चंदबरदाई"},
+{q:"बहमनी साम्राज्य की राजधानी कहाँ थी?",opts:["बीदर","गुलबर्गा","बीजापुर","गोलकुंडा"],ans:1,exp:"बहमनी साम्राज्य की प्रारंभिक राजधानी गुलबर्गा (कलबुर्गी) थी। बाद में बीदर राजधानी बनी।",hint:"गुलबर्गा"},
+{q:"शिवाजी का राज्याभिषेक कब हुआ?",opts:["1670","1672","1674","1676"],ans:2,exp:"शिवाजी का राज्याभिषेक 1674 ई. में रायगढ़ में हुआ। उन्हें 'छत्रपति' की उपाधि मिली।",hint:"1674"}
+],
+modern:[
+{q:"भारत में ईस्ट इंडिया कंपनी की स्थापना कब हुई?",opts:["1600","1608","1612","1615"],ans:0,exp:"ब्रिटिश ईस्ट इंडिया कंपनी की स्थापना 31 दिसंबर 1600 को हुई। इसे रानी एलिजाबेथ I ने चार्टर दिया।",hint:"1600"},
+{q:"प्लासी का युद्ध कब हुआ?",opts:["1757","1760","1764","1775"],ans:0,exp:"प्लासी का युद्ध 23 जून 1757 को क्लाइव और सिराजुद्दौला के बीच हुआ। इससे बंगाल पर अंग्रेजों का नियंत्रण हुआ।",hint:"1757"},
+{q:"बक्सर का युद्ध कब हुआ?",opts:["1760","1764","1770","1775"],ans:1,exp:"बक्सर का युद्ध 22 अक्टूबर 1764 को हुआ। अंग्रेजों ने मीर कासिम, शुजाउद्दौला और शाह आलम II की संयुक्त सेना को हराया।",hint:"1764"},
+{q:"भारत का प्रथम गवर्नर जनरल कौन था?",opts:["लॉर्ड क्लाइव","वारेन हेस्टिंग्स","लॉर्ड कॉर्नवालिस","लॉर्ड वेलेजली"],ans:1,exp:"वारेन हेस्टिंग्स भारत के प्रथम गवर्नर जनरल थे (1773-1785)। रेगुलेटिंग एक्ट 1773 द्वारा यह पद बनाया गया।",hint:"वारेन हेस्टिंग्स"},
+{q:"1857 की क्रांति का प्रारंभ कहाँ से हुआ?",opts:["दिल्ली","लखनऊ","मेरठ","कानपुर"],ans:2,exp:"1857 की क्रांति 10 मई 1857 को मेरठ से शुरू हुई। मंगल पांडे ने 29 मार्च 1857 को बैरकपुर में विद्रोह का बीड़ा उठाया था।",hint:"मेरठ"},
+{q:"भारतीय राष्ट्रीय कांग्रेस की स्थापना कब हुई?",opts:["1883","1885","1887","1890"],ans:1,exp:"भारतीय राष्ट्रीय कांग्रेस की स्थापना 28 दिसंबर 1885 को ए.ओ. ह्यूम ने बॉम्बे में की। प्रथम अधिवेशन की अध्यक्षता व्योमेशचंद्र बनर्जी ने की।",hint:"1885"},
+{q:"बंगाल विभाजन कब हुआ?",opts:["1903","1905","1906","1907"],ans:1,exp:"बंगाल विभाजन 16 अक्टूबर 1905 को लॉर्ड कर्जन ने किया। इसके विरोध में स्वदेशी आंदोलन शुरू हुआ।",hint:"1905"},
+{q:"मुस्लिम लीग की स्थापना कब हुई?",opts:["1904","1905","1906","1907"],ans:2,exp:"मुस्लिम लीग की स्थापना 30 दिसंबर 1906 को ढाका में नवाब सलीमुल्लाह खान ने की।",hint:"1906"},
+{q:"जलियांवाला बाग हत्याकांड कब हुआ?",opts:["1918","1919","1920","1921"],ans:1,exp:"जलियांवाला बाग हत्याकांड 13 अप्रैल 1919 को अमृतसर में हुआ। जनरल डायर के आदेश पर निहत्थे लोगों पर गोलियां चलाई गईं।",hint:"1919"},
+{q:"असहयोग आंदोलन कब शुरू हुआ?",opts:["1919","1920","1921","1922"],ans:1,exp:"असहयोग आंदोलन 1 अगस्त 1920 को महात्मा गांधी ने शुरू किया। इसे 1922 में चौरी-चौरा कांड के बाद वापस लिया।",hint:"1920"},
+{q:"साइमन कमीशन भारत कब आया?",opts:["1926","1927","1928","1929"],ans:2,exp:"साइमन कमीशन 3 फरवरी 1928 को भारत आया। इसमें कोई भारतीय सदस्य नहीं था इसलिए 'साइमन गो बैक' का नारा लगा।",hint:"1928"},
+{q:"पूर्ण स्वराज की मांग किस अधिवेशन में की गई?",opts:["1927 मद्रास","1928 कलकत्ता","1929 लाहौर","1930 कराची"],ans:2,exp:"1929 के लाहौर अधिवेशन में जवाहरलाल नेहरू की अध्यक्षता में पूर्ण स्वराज की मांग की गई। 26 जनवरी 1930 को प्रथम स्वतंत्रता दिवस मनाया गया।",hint:"1929 लाहौर"},
+{q:"दांडी मार्च (नमक सत्याग्रह) कब शुरू हुआ?",opts:["1930","1931","1932","1933"],ans:0,exp:"दांडी मार्च 12 मार्च 1930 को साबरमती आश्रम से शुरू हुआ। 6 अप्रैल को गांधीजी ने दांडी पहुंचकर नमक कानून तोड़ा।",hint:"1930"},
+{q:"भारत छोड़ो आंदोलन कब शुरू हुआ?",opts:["1940","1941","1942","1943"],ans:2,exp:"भारत छोड़ो आंदोलन 8 अगस्त 1942 को मुंबई के ग्वालिया टैंक मैदान में शुरू हुआ। 'करो या मरो' का नारा दिया गया।",hint:"1942"},
+{q:"आजाद हिंद फौज की स्थापना किसने की?",opts:["सुभाष चंद्र बोस","रास बिहारी बोस","मोहन सिंह","शाहनवाज खान"],ans:1,exp:"आजाद हिंद फौज (INA) की स्थापना 1942 में रास बिहारी बोस ने सिंगापुर में की। बाद में सुभाष चंद्र बोस ने इसकी कमान संभाली।",hint:"रास बिहारी बोस"},
+{q:"भारत का विभाजन किस योजना के तहत हुआ?",opts:["क्रिप्स मिशन","वेवेल योजना","माउंटबेटन योजना","कैबिनेट मिशन"],ans:2,exp:"माउंटबेटन योजना (3 जून 1947) के तहत भारत का विभाजन हुआ। 14-15 अगस्त 1947 को भारत और पाकिस्तान स्वतंत्र हुए।",hint:"माउंटबेटन योजना"},
+{q:"भारतीय संविधान कब लागू हुआ?",opts:["15 अगस्त 1947","26 नवंबर 1949","26 जनवरी 1950","2 अक्टूबर 1950"],ans:2,exp:"भारतीय संविधान 26 जनवरी 1950 को लागू हुआ। इसीलिए 26 जनवरी को गणतंत्र दिवस मनाया जाता है।",hint:"26 जनवरी 1950"},
+{q:"रॉलेट एक्ट कब पास हुआ?",opts:["1918","1919","1920","1921"],ans:1,exp:"रॉलेट एक्ट मार्च 1919 में पास हुआ। इसके तहत बिना मुकदमे के किसी को भी गिरफ्तार किया जा सकता था।",hint:"1919"},
+{q:"'इंकलाब जिंदाबाद' का नारा किसने दिया?",opts:["भगत सिंह","सुभाष चंद्र बोस","मुहम्मद इकबाल","हसरत मोहानी"],ans:3,exp:"'इंकलाब जिंदाबाद' का नारा हसरत मोहानी ने दिया था। बाद में इसे भगत सिंह ने लोकप्रिय बनाया।",hint:"हसरत मोहानी"},
+{q:"काकोरी कांड कब हुआ?",opts:["1924","1925","1926","1927"],ans:1,exp:"काकोरी कांड 9 अगस्त 1925 को हुआ। राम प्रसाद बिस्मिल, अशफाक उल्ला खान और अन्य क्रांतिकारियों ने ट्रेन लूटी।",hint:"1925"},
+{q:"चंपारण सत्याग्रह कब हुआ?",opts:["1915","1916","1917","1918"],ans:2,exp:"चंपारण सत्याग्रह 1917 में बिहार के चंपारण में हुआ। यह गांधीजी का भारत में पहला सत्याग्रह था — नील किसानों के लिए।",hint:"1917"},
+{q:"स्वतंत्र भारत के प्रथम राष्ट्रपति कौन थे?",opts:["जवाहरलाल नेहरू","सरदार पटेल","राजेंद्र प्रसाद","अंबेडकर"],ans:2,exp:"डॉ. राजेंद्र प्रसाद स्वतंत्र भारत के प्रथम राष्ट्रपति थे (1950-1962)। वे दो बार राष्ट्रपति बने।",hint:"राजेंद्र प्रसाद"},
+{q:"लखनऊ पैक्ट कब हुआ?",opts:["1914","1915","1916","1917"],ans:2,exp:"लखनऊ पैक्ट 1916 में कांग्रेस और मुस्लिम लीग के बीच हुआ। बाल गंगाधर तिलक और मुहम्मद अली जिन्ना ने इसमें महत्वपूर्ण भूमिका निभाई।",hint:"1916"},
+{q:"गांधी-इरविन समझौता कब हुआ?",opts:["1930","1931","1932","1933"],ans:1,exp:"गांधी-इरविन समझौता 5 मार्च 1931 को हुआ। इसके बाद गांधीजी ने सविनय अवज्ञा आंदोलन स्थगित किया।",hint:"1931"},
+{q:"भारत के प्रथम प्रधानमंत्री कौन थे?",opts:["सरदार पटेल","राजेंद्र प्रसाद","जवाहरलाल नेहरू","मौलाना आजाद"],ans:2,exp:"जवाहरलाल नेहरू स्वतंत्र भारत के प्रथम प्रधानमंत्री थे (1947-1964)। वे 17 वर्षों तक इस पद पर रहे।",hint:"जवाहरलाल नेहरू"},
+{q:"सुभाष चंद्र बोस ने INA का नेतृत्व कब संभाला?",opts:["1941","1942","1943","1944"],ans:2,exp:"सुभाष चंद्र बोस ने 1943 में सिंगापुर में INA (आजाद हिंद फौज) का नेतृत्व संभाला। उन्होंने 'तुम मुझे खून दो मैं तुम्हें आजादी दूंगा' कहा।",hint:"1943"},
+{q:"भारत में रेलवे की शुरुआत कब हुई?",opts:["1851","1852","1853","1854"],ans:2,exp:"भारत में प्रथम रेलगाड़ी 16 अप्रैल 1853 को बॉम्बे (मुंबई) से थाणे के बीच चली। दूरी 34 किमी थी।",hint:"1853"},
+{q:"'वंदे मातरम' गीत के रचयिता कौन हैं?",opts:["रवींद्रनाथ टैगोर","बंकिमचंद्र चट्टोपाध्याय","सुभाष चंद्र बोस","मोहम्मद इकबाल"],ans:1,exp:"वंदे मातरम बंकिमचंद्र चट्टोपाध्याय द्वारा लिखा गया। यह उनके उपन्यास 'आनंदमठ' (1882) में था।",hint:"बंकिमचंद्र चट्टोपाध्याय"},
+{q:"स्वराज पार्टी की स्थापना किसने की?",opts:["गांधीजी","मोतीलाल नेहरू और चितरंजन दास","तिलक","गोखले"],ans:1,exp:"1923 में मोतीलाल नेहरू और चितरंजन दास (देशबंधु) ने स्वराज पार्टी की स्थापना की।",hint:"मोतीलाल नेहरू और चितरंजन दास"},
+{q:"'सत्य के साथ मेरे प्रयोग' किसकी आत्मकथा है?",opts:["नेहरू","सुभाष बोस","गांधीजी","अंबेडकर"],ans:2,exp:"'सत्य के साथ मेरे प्रयोग' (My Experiments with Truth) महात्मा गांधी की आत्मकथा है।",hint:"गांधीजी"}
+]
+
+,
+mp_history:[
+{q:"मध्य प्रदेश की स्थापना कब हुई?",opts:["1 नवंबर 1956","26 जनवरी 1950","15 अगस्त 1947","1 नवंबर 2000"],ans:0,exp:"मध्य प्रदेश की स्थापना 1 नवंबर 1956 को राज्य पुनर्गठन आयोग की सिफारिश पर हुई। इसे 'भारत का हृदय' कहते हैं।",hint:"1 नवंबर 1956"},
+{q:"मध्य प्रदेश की राजधानी कौन सी है?",opts:["इंदौर","जबलपुर","भोपाल","ग्वालियर"],ans:2,exp:"भोपाल मध्य प्रदेश की राजधानी है। इसे 'झीलों की नगरी' भी कहते हैं। यह 1956 से राजधानी है।",hint:"भोपाल"},
+{q:"सांची स्तूप मध्य प्रदेश के किस जिले में है?",opts:["रायसेन","विदिशा","भोपाल","सागर"],ans:0,exp:"सांची स्तूप रायसेन जिले में स्थित है। यह UNESCO विश्व धरोहर स्थल है और अशोक द्वारा निर्मित है।",hint:"रायसेन"},
+{q:"खजुराहो के मंदिर किस वंश ने बनवाए?",opts:["गुप्त वंश","चंदेल वंश","परमार वंश","कलचुरी वंश"],ans:1,exp:"खजुराहो के मंदिर चंदेल वंश (950-1050 ई.) ने बनवाए। ये UNESCO विश्व धरोहर हैं और मध्य प्रदेश के छतरपुर जिले में हैं।",hint:"चंदेल वंश"},
+{q:"ग्वालियर का किला किसने बनवाया?",opts:["मानसिंह तोमर","सूरजसेन","अकबर","शेरशाह"],ans:1,exp:"ग्वालियर किले की नींव राजा सूरजसेन ने रखी। मानसिंह तोमर ने इसे भव्य रूप दिया। इसे 'किलों का रत्न' कहते हैं।",hint:"सूरजसेन"},
+{q:"मध्य प्रदेश में 'भीमबेटका' किस लिए प्रसिद्ध है?",opts:["जैन मंदिर","शैलचित्र (Rock Paintings)","बौद्ध स्तूप","मुगल स्मारक"],ans:1,exp:"भीमबेटका (रायसेन) में 30,000 साल पुराने शैलचित्र हैं। यह UNESCO विश्व धरोहर है। यहाँ 700 से अधिक गुफाएं हैं।",hint:"शैलचित्र"},
+{q:"मध्य प्रदेश के प्रथम मुख्यमंत्री कौन थे?",opts:["द्वारका प्रसाद मिश्र","रविशंकर शुक्ल","कैलाश नाथ काटजू","भगवंतराव मंडलोई"],ans:1,exp:"रविशंकर शुक्ल मध्य प्रदेश के प्रथम मुख्यमंत्री थे (1956-1956)। इनके नाम पर रायपुर विश्वविद्यालय का नाम है।",hint:"रविशंकर शुक्ल"},
+{q:"उज्जैन में कुंभ मेला कितने वर्षों में लगता है?",opts:["6 वर्ष","12 वर्ष","3 वर्ष","4 वर्ष"],ans:1,exp:"उज्जैन में कुंभ मेला (सिंहस्थ) 12 वर्षों में एक बार लगता है। यह शिप्रा नदी के किनारे लगता है।",hint:"12 वर्ष"},
+{q:"चंदेरी किस उद्योग के लिए प्रसिद्ध है?",opts:["हथकरघा साड़ी","बीड़ी","पत्थर नक्काशी","लकड़ी कला"],ans:0,exp:"चंदेरी (अशोकनगर) अपनी चंदेरी साड़ियों के लिए विश्व प्रसिद्ध है। ये शुद्ध रेशम और सूती धागे से बनती हैं।",hint:"हथकरघा साड़ी"},
+{q:"मध्य प्रदेश की सबसे लंबी नदी कौन सी है?",opts:["नर्मदा","चंबल","तापी","बेतवा"],ans:0,exp:"नर्मदा मध्य प्रदेश की सबसे लंबी नदी है (1312 किमी)। यह अमरकंटक से निकलती है और खंभात की खाड़ी में मिलती है।",hint:"नर्मदा"},
+{q:"होल्कर वंश की राजधानी कहाँ थी?",opts:["ग्वालियर","इंदौर","उज्जैन","भोपाल"],ans:1,exp:"होल्कर वंश की राजधानी इंदौर थी। अहिल्याबाई होल्कर होल्कर वंश की सबसे प्रतापी शासिका थीं।",hint:"इंदौर"},
+{q:"'1857 की क्रांति' में झाँसी की रानी का असली नाम क्या था?",opts:["लक्ष्मीबाई","मणिकर्णिका","सुभद्रा","दुर्गावती"],ans:1,exp:"झाँसी की रानी लक्ष्मीबाई का जन्म का नाम मणिकर्णिका था। उनका जन्म 1828 में हुआ और 1858 में ग्वालियर में शहीद हुईं।",hint:"मणिकर्णिका"},
+{q:"मध्य प्रदेश में 'कान्हा राष्ट्रीय उद्यान' किस जिले में है?",opts:["बालाघाट","मंडला","जबलपुर","सिवनी"],ans:1,exp:"कान्हा राष्ट्रीय उद्यान मंडला और बालाघाट जिलों में फैला है। यह बाघ संरक्षण के लिए प्रसिद्ध है।",hint:"मंडला"},
+{q:"महाकालेश्वर ज्योतिर्लिंग कहाँ है?",opts:["ओंकारेश्वर","उज्जैन","अमरकंटक","चित्रकूट"],ans:1,exp:"महाकालेश्वर ज्योतिर्लिंग उज्जैन में है। यह भारत के 12 ज्योतिर्लिंगों में से एक है और शिप्रा नदी के किनारे स्थित है।",hint:"उज्जैन"},
+{q:"मध्य प्रदेश की रानी दुर्गावती का संबंध किस वंश से था?",opts:["चंदेल","गोंड","परमार","कलचुरी"],ans:1,exp:"रानी दुर्गावती गोंड वंश की रानी थीं। वे गढ़मंडल (जबलपुर) की शासिका थीं और 1564 में अकबर की सेना से लड़ते हुए वीरगति पाई।",hint:"गोंड"},
+{q:"मध्य प्रदेश का सबसे बड़ा शहर कौन सा है?",opts:["भोपाल","जबलपुर","ग्वालियर","इंदौर"],ans:3,exp:"इंदौर मध्य प्रदेश का सबसे बड़ा और सबसे अधिक जनसंख्या वाला शहर है। यह 'स्वच्छ शहर' का खिताब लगातार जीतता रहा है।",hint:"इंदौर"},
+{q:"ओंकारेश्वर ज्योतिर्लिंग किस नदी के द्वीप पर है?",opts:["नर्मदा","चंबल","तापी","बेतवा"],ans:0,exp:"ओंकारेश्वर ज्योतिर्लिंग नर्मदा नदी के मांधाता द्वीप पर है। यह खंडवा जिले में है।",hint:"नर्मदा"},
+{q:"मध्य प्रदेश का राजकीय पशु कौन है?",opts:["शेर","बाघ","बारहसिंगा","चीतल"],ans:1,exp:"मध्य प्रदेश का राजकीय पशु बाघ है। MP को 'टाइगर स्टेट' कहते हैं। यहाँ सबसे अधिक बाघ पाए जाते हैं।",hint:"बाघ"},
+{q:"तानसेन का जन्म मध्य प्रदेश के किस शहर में हुआ?",opts:["ग्वालियर","उज्जैन","रीवा","सागर"],ans:0,exp:"तानसेन (1506-1589) का जन्म ग्वालियर के बेहट गांव में हुआ। वे अकबर के नवरत्नों में थे और संगीत के महान गायक थे।",hint:"ग्वालियर"},
+{q:"मध्य प्रदेश में 'पचमढ़ी' किस जिले में है?",opts:["होशंगाबाद (नर्मदापुरम)","बैतूल","छिंदवाड़ा","हरदा"],ans:0,exp:"पचमढ़ी होशंगाबाद (अब नर्मदापुरम) जिले में है। यह MP का एकमात्र हिल स्टेशन और UNESCO बायोस्फीयर रिजर्व है।",hint:"होशंगाबाद"},
+{q:"मध्य प्रदेश में 'विंध्याचल' पर्वत श्रेणी किस दिशा में है?",opts:["उत्तर","दक्षिण","पूर्व-पश्चिम","उत्तर-पूर्व"],ans:2,exp:"विंध्याचल पर्वत श्रेणी MP में पूर्व-पश्चिम दिशा में फैली है। यह नर्मदा और गंगा नदी के जलविभाजक का काम करती है।",hint:"पूर्व-पश्चिम"},
+{q:"अमरकंटक किस नदी का उद्गम स्थल है?",opts:["चंबल","बेतवा","नर्मदा और सोन","तापी"],ans:2,exp:"अमरकंटक से नर्मदा और सोन दोनों नदियों का उद्गम होता है। यह अनूपपुर जिले में है।",hint:"नर्मदा और सोन"},
+{q:"मध्य प्रदेश की सबसे ऊंची चोटी कौन सी है?",opts:["धूपगढ़","अमरकंटक","तामिया","गुरुशिखर"],ans:0,exp:"धूपगढ़ (1350 मीटर) मध्य प्रदेश की सबसे ऊंची चोटी है। यह पचमढ़ी के पास सतपुड़ा पर्वत श्रेणी में है।",hint:"धूपगढ़"},
+{q:"मध्य प्रदेश के किस शहर में हाईकोर्ट है?",opts:["भोपाल","इंदौर","जबलपुर","ग्वालियर"],ans:2,exp:"मध्य प्रदेश उच्च न्यायालय जबलपुर में है। इसकी खंडपीठें इंदौर और ग्वालियर में हैं।",hint:"जबलपुर"},
+{q:"'मालवा का अकबर' किसे कहा जाता है?",opts:["होशंग शाह","हुशांग शाह","महमूद खिलजी","बाज बहादुर"],ans:2,exp:"महमूद खिलजी (1436-1469) को 'मालवा का अकबर' कहा जाता है। उन्होंने मालवा सल्तनत का विस्तार किया।",hint:"महमूद खिलजी"},
+{q:"मध्य प्रदेश में 'बांधवगढ़ राष्ट्रीय उद्यान' किस जिले में है?",opts:["उमरिया","शहडोल","रीवा","सतना"],ans:0,exp:"बांधवगढ़ राष्ट्रीय उद्यान उमरिया जिले में है। यह सफेद बाघों के लिए प्रसिद्ध था।",hint:"उमरिया"},
+{q:"ग्वालियर राज्य के संस्थापक सिंधिया वंश के पूर्वज कौन थे?",opts:["महादजी सिंधिया","जीवाजीराव सिंधिया","रानोजी सिंधिया","दौलतराव सिंधिया"],ans:2,exp:"रानोजी सिंधिया ने सिंधिया (शिंदे) वंश की नींव रखी। महादजी सिंधिया सबसे शक्तिशाली सिंधिया शासक थे।",hint:"रानोजी सिंधिया"},
+{q:"मध्य प्रदेश के किस जिले में 'भोजपुर मंदिर' स्थित है?",opts:["भोपाल","रायसेन","विदिशा","सीहोर"],ans:1,exp:"भोजपुर मंदिर (भोजेश्वर) रायसेन जिले में बेतवा नदी के किनारे है। इसे 'मध्य प्रदेश का सोमनाथ' कहते हैं।",hint:"रायसेन"},
+{q:"मध्य प्रदेश का राजकीय पक्षी कौन है?",opts:["मोर","दूधराज (शाह बुलबुल)","सारस","क्रौंच"],ans:1,exp:"दूधराज (शाह बुलबुल/Paradise Flycatcher) मध्य प्रदेश का राजकीय पक्षी है।",hint:"दूधराज"},
+{q:"मध्य प्रदेश का राजकीय फूल कौन सा है?",opts:["गुलाब","कमल","पलाश (ढाक)","सूरजमुखी"],ans:2,exp:"पलाश (ढाक/Flame of Forest) मध्य प्रदेश का राजकीय फूल है। इसे 'जंगल की आग' भी कहते हैं।",hint:"पलाश"}
+],
+freedom:[
+{q:"'दादाभाई नौरोजी' किस सिद्धांत के लिए प्रसिद्ध हैं?",opts:["स्वराज सिद्धांत","धन निष्कासन सिद्धांत","द्विराष्ट्र सिद्धांत","स्वदेशी सिद्धांत"],ans:1,exp:"दादाभाई नौरोजी ने अपनी पुस्तक 'Poverty and Un-British Rule in India' में धन निष्कासन (Drain of Wealth) सिद्धांत दिया।",hint:"धन निष्कासन सिद्धांत"},
+{q:"'लाल-बाल-पाल' में 'लाल' कौन थे?",opts:["लाला हरदयाल","लाला लाजपत राय","लाल बहादुर","लाला रामप्रसाद"],ans:1,exp:"'लाल-बाल-पाल' में लाल=लाला लाजपत राय, बाल=बाल गंगाधर तिलक, पाल=बिपिन चंद्र पाल। ये उग्रवादी नेता थे।",hint:"लाला लाजपत राय"},
+{q:"चंपारण सत्याग्रह (1917) किस समस्या से संबंधित था?",opts:["नमक कर","नील की खेती","भूमि लगान","वस्त्र उद्योग"],ans:1,exp:"चंपारण सत्याग्रह बिहार के नील किसानों की समस्या से संबंधित था। अंग्रेज किसानों को जबरन नील उगाने पर मजबूर करते थे।",hint:"नील की खेती"},
+{q:"'केसरी' और 'मराठा' समाचार पत्र किसने निकाला?",opts:["गोपाल कृष्ण गोखले","बाल गंगाधर तिलक","लाला लाजपत राय","विपिन चंद्र पाल"],ans:1,exp:"बाल गंगाधर तिलक ने 'केसरी' (मराठी) और 'मराठा' (अंग्रेजी) समाचार पत्र निकाले। इनसे राष्ट्रवाद का प्रचार हुआ।",hint:"बाल गंगाधर तिलक"},
+{q:"सबसे पहले 'स्वराज मेरा जन्मसिद्ध अधिकार है' किसने कहा?",opts:["महात्मा गांधी","बाल गंगाधर तिलक","सुभाष चंद्र बोस","लाला लाजपत राय"],ans:1,exp:"'स्वराज मेरा जन्मसिद्ध अधिकार है और मैं इसे लेकर रहूंगा' यह नारा बाल गंगाधर तिलक ने दिया था।",hint:"बाल गंगाधर तिलक"},
+{q:"भगत सिंह को फाँसी कब दी गई?",opts:["23 मार्च 1930","23 मार्च 1931","24 मार्च 1931","22 मार्च 1931"],ans:1,exp:"भगत सिंह, राजगुरु और सुखदेव को 23 मार्च 1931 को लाहौर जेल में फाँसी दी गई।",hint:"23 मार्च 1931"},
+{q:"'इंडियन होम रूल सोसायटी' की स्थापना किसने की?",opts:["दादाभाई नौरोजी","श्यामजी कृष्ण वर्मा","वीर सावरकर","लाला हरदयाल"],ans:1,exp:"श्यामजी कृष्ण वर्मा ने 1905 में लंदन में 'इंडियन होम रूल सोसायटी' की स्थापना की।",hint:"श्यामजी कृष्ण वर्मा"},
+{q:"गदर पार्टी की स्थापना कब और कहाँ हुई?",opts:["1912 लंदन","1913 सैन फ्रांसिस्को","1914 कनाडा","1915 जापान"],ans:1,exp:"गदर पार्टी की स्थापना 1913 में अमेरिका के सैन फ्रांसिस्को में लाला हरदयाल ने की।",hint:"1913 सैन फ्रांसिस्को"},
+{q:"'इंडिपेंडेंस फॉर इंडिया लीग' की स्थापना किसने की?",opts:["नेहरू और सुभाष बोस","गांधी और नेहरू","तिलक और गोखले","पटेल और राजाजी"],ans:0,exp:"जवाहरलाल नेहरू और सुभाष चंद्र बोस ने 'इंडिपेंडेंस फॉर इंडिया लीग' की स्थापना की।",hint:"नेहरू और सुभाष बोस"},
+{q:"'तुम मुझे खून दो मैं तुम्हें आजादी दूंगा' किसने कहा?",opts:["भगत सिंह","सुभाष चंद्र बोस","चंद्रशेखर आजाद","राम प्रसाद बिस्मिल"],ans:1,exp:"यह प्रसिद्ध नारा सुभाष चंद्र बोस ने दिया। उन्होंने 1943 में सिंगापुर में INA का नेतृत्व संभाला।",hint:"सुभाष चंद्र बोस"},
+{q:"महात्मा गांधी का जन्म कहाँ हुआ था?",opts:["अहमदाबाद","राजकोट","पोरबंदर","सूरत"],ans:2,exp:"महात्मा गांधी का जन्म 2 अक्टूबर 1869 को पोरबंदर (गुजरात) में हुआ। उनका पूरा नाम मोहनदास करमचंद गांधी था।",hint:"पोरबंदर"},
+{q:"'वेदों की ओर लौटो' का नारा किसने दिया?",opts:["विवेकानंद","दयानंद सरस्वती","राममोहन राय","रवींद्रनाथ"],ans:1,exp:"स्वामी दयानंद सरस्वती ने 'वेदों की ओर लौटो' का नारा दिया। उन्होंने 1875 में आर्य समाज की स्थापना की।",hint:"दयानंद सरस्वती"},
+{q:"ब्रह्म समाज की स्थापना किसने की?",opts:["विवेकानंद","राममोहन राय","केशवचंद्र सेन","देवेंद्रनाथ टैगोर"],ans:1,exp:"राजा राममोहन राय ने 1828 में ब्रह्म समाज की स्थापना की। उन्होंने सती प्रथा उन्मूलन में महत्वपूर्ण भूमिका निभाई।",hint:"राममोहन राय"},
+{q:"'करो या मरो' का नारा किस आंदोलन से जुड़ा है?",opts:["असहयोग आंदोलन","खिलाफत आंदोलन","भारत छोड़ो आंदोलन","सविनय अवज्ञा"],ans:2,exp:"'करो या मरो' (Do or Die) का नारा 8 अगस्त 1942 को भारत छोड़ो आंदोलन में महात्मा गांधी ने दिया।",hint:"भारत छोड़ो आंदोलन"},
+{q:"लाहौर षड्यंत्र केस में भगत सिंह ने किसकी हत्या की थी?",opts:["जनरल डायर","सांडर्स","स्कॉट","माइकल ओडवायर"],ans:1,exp:"17 दिसंबर 1928 को भगत सिंह और राजगुरु ने ब्रिटिश पुलिस अधिकारी सांडर्स की हत्या की — लाला लाजपत राय की मृत्यु का बदला लेने के लिए।",hint:"सांडर्स"},
+{q:"'अभिनव भारत' की स्थापना किसने की?",opts:["भगत सिंह","वीर सावरकर","चंद्रशेखर आजाद","लाला हरदयाल"],ans:1,exp:"वीर सावरकर ने 1904 में 'अभिनव भारत' गुप्त क्रांतिकारी संगठन की स्थापना की।",hint:"वीर सावरकर"},
+{q:"'सरफरोशी की तमन्ना' गजल किसने लिखी?",opts:["भगत सिंह","राम प्रसाद बिस्मिल","अशफाक उल्ला खान","रामप्रसाद"],ans:1,exp:"'सरफरोशी की तमन्ना अब हमारे दिल में है' राम प्रसाद बिस्मिल ने लिखी। यह काकोरी कांड के क्रांतिकारियों का प्रिय गीत था।",hint:"राम प्रसाद बिस्मिल"},
+{q:"खिलाफत आंदोलन कब शुरू हुआ?",opts:["1918","1919","1920","1921"],ans:2,exp:"खिलाफत आंदोलन 1920 में मुहम्मद अली और शौकत अली के नेतृत्व में शुरू हुआ। गांधीजी ने इसे असहयोग आंदोलन से जोड़ा।",hint:"1920"},
+{q:"भारतीय स्वतंत्रता संग्राम की 'माँ' किसे कहते हैं?",opts:["सरोजिनी नायडू","कस्तूरबा गांधी","भीकाजी कामा","अरुणा आसफ अली"],ans:2,exp:"मैडम भीकाजी कामा को भारतीय स्वतंत्रता संग्राम की 'माँ' कहा जाता है। उन्होंने 1907 में स्टटगार्ट में राष्ट्रीय ध्वज फहराया था।",hint:"भीकाजी कामा"},
+{q:"'गाँधी-टोपी' का प्रयोग किस आंदोलन में हुआ?",opts:["असहयोग","खिलाफत","सविनय अवज्ञा","भारत छोड़ो"],ans:0,exp:"गांधी-टोपी (खादी की टोपी) असहयोग आंदोलन (1920-22) का प्रतीक बनी। यह स्वदेशी और राष्ट्रवाद का प्रतीक थी।",hint:"असहयोग"},
+{q:"'जय हिंद' का नारा किसने दिया?",opts:["भगत सिंह","नेहरू","सुभाष चंद्र बोस","गांधी"],ans:2,exp:"'जय हिंद' का नारा सुभाष चंद्र बोस ने दिया। यह आजाद हिंद फौज का प्रमुख नारा था।",hint:"सुभाष चंद्र बोस"},
+{q:"स्वतंत्रता संग्राम में 'नमक सत्याग्रह' का महत्व क्या था?",opts:["पहला सामूहिक सत्याग्रह","पहला अंग्रेज विरोधी आंदोलन","पहला आर्थिक कानून तोड़ा","सभी सही"],ans:2,exp:"नमक सत्याग्रह (1930) में पहली बार किसी आर्थिक कानून (नमक कर) को सार्वजनिक रूप से तोड़ा गया। इसने पूरे विश्व का ध्यान खींचा।",hint:"पहला आर्थिक कानून तोड़ा"},
+{q:"'पूर्ण स्वराज दिवस' पहली बार कब मनाया गया?",opts:["15 अगस्त 1930","26 जनवरी 1930","26 जनवरी 1929","15 अगस्त 1929"],ans:1,exp:"26 जनवरी 1930 को पूर्ण स्वराज दिवस मनाया गया। 1929 के लाहौर अधिवेशन में यह निर्णय लिया गया था।",hint:"26 जनवरी 1930"},
+{q:"'इंडिया विन्स फ्रीडम' पुस्तक किसने लिखी?",opts:["नेहरू","गांधी","मौलाना आजाद","सरदार पटेल"],ans:2,exp:"'India Wins Freedom' मौलाना अबुल कलाम आजाद की आत्मकथा है। इसमें विभाजन और स्वतंत्रता का विवरण है।",hint:"मौलाना आजाद"},
+{q:"महात्मा गांधी की हत्या कब हुई?",opts:["30 जनवरी 1947","30 जनवरी 1948","30 जनवरी 1949","15 अगस्त 1948"],ans:1,exp:"30 जनवरी 1948 को नाथूराम गोडसे ने नई दिल्ली के बिड़ला भवन में महात्मा गांधी की गोली मारकर हत्या की।",hint:"30 जनवरी 1948"},
+{q:"'सीमांत गांधी' किसे कहते हैं?",opts:["सरदार पटेल","मौलाना आजाद","खान अब्दुल गफ्फार खान","मुहम्मद अली जिन्ना"],ans:2,exp:"खान अब्दुल गफ्फार खान को 'सीमांत गांधी' या 'बादशाह खान' कहते हैं। वे पश्चिमोत्तर सीमा प्रांत में अहिंसक आंदोलन के नेता थे।",hint:"खान अब्दुल गफ्फार खान"},
+{q:"'अनुशीलन समिति' किस प्रदेश की क्रांतिकारी संस्था थी?",opts:["महाराष्ट्र","पंजाब","बंगाल","मद्रास"],ans:2,exp:"'अनुशीलन समिति' बंगाल की प्रमुख क्रांतिकारी संस्था थी। इसकी स्थापना 1902 में हुई।",hint:"बंगाल"},
+{q:"'सत्य शोधक समाज' की स्थापना किसने की?",opts:["अंबेडकर","ज्योतिराव फुले","राममोहन राय","विवेकानंद"],ans:1,exp:"ज्योतिराव फुले ने 1873 में 'सत्य शोधक समाज' की स्थापना की। यह निम्न जातियों के उत्थान के लिए था।",hint:"ज्योतिराव फुले"},
+{q:"'विधवा पुनर्विवाह अधिनियम' कब पास हुआ?",opts:["1852","1854","1856","1858"],ans:2,exp:"विधवा पुनर्विवाह अधिनियम 1856 में पास हुआ। ईश्वरचंद्र विद्यासागर के प्रयासों से लॉर्ड डलहौजी ने यह कानून बनाया।",hint:"1856"},
+{q:"'भारतीय स्वतंत्रता अधिनियम' कब पास हुआ?",opts:["1 जुलाई 1947","18 जुलाई 1947","15 अगस्त 1947","14 अगस्त 1947"],ans:1,exp:"भारतीय स्वतंत्रता अधिनियम 18 जुलाई 1947 को ब्रिटिश संसद ने पास किया। इससे 15 अगस्त को भारत स्वतंत्र हुआ।",hint:"18 जुलाई 1947"}
+],
+world:[
+{q:"प्रथम विश्व युद्ध कब शुरू हुआ?",opts:["1912","1914","1916","1918"],ans:1,exp:"प्रथम विश्व युद्ध 28 जुलाई 1914 को शुरू हुआ और 11 नवंबर 1918 को समाप्त हुआ। ऑस्ट्रिया के आर्कड्यूक फर्डिनेंड की हत्या कारण बनी।",hint:"1914"},
+{q:"द्वितीय विश्व युद्ध कब समाप्त हुआ?",opts:["1943","1944","1945","1946"],ans:2,exp:"द्वितीय विश्व युद्ध 2 सितंबर 1945 को समाप्त हुआ। जापान के आत्मसमर्पण के साथ युद्ध का अंत हुआ।",hint:"1945"},
+{q:"संयुक्त राष्ट्र संघ की स्थापना कब हुई?",opts:["1944","1945","1946","1947"],ans:1,exp:"संयुक्त राष्ट्र संघ (UNO) की स्थापना 24 अक्टूबर 1945 को हुई। इसका मुख्यालय न्यूयॉर्क में है।",hint:"1945"},
+{q:"अमेरिकी स्वतंत्रता संग्राम कब हुआ?",opts:["1774","1775","1776","1777"],ans:2,exp:"अमेरिकी स्वतंत्रता घोषणापत्र 4 जुलाई 1776 को जारी हुआ। ब्रिटेन से 13 उपनिवेशों ने स्वतंत्रता प्राप्त की।",hint:"1776"},
+{q:"फ्रांसीसी क्रांति कब हुई?",opts:["1787","1788","1789","1790"],ans:2,exp:"फ्रांसीसी क्रांति 14 जुलाई 1789 को बैस्टिल के पतन से शुरू हुई। इसने 'स्वतंत्रता, समानता, बंधुत्व' का संदेश दिया।",hint:"1789"},
+{q:"रूसी क्रांति किस वर्ष हुई?",opts:["1915","1916","1917","1918"],ans:2,exp:"रूसी क्रांति 1917 में हुई। बोल्शेविक पार्टी के नेता लेनिन के नेतृत्व में जार निकोलस II का शासन समाप्त हुआ।",hint:"1917"},
+{q:"हिरोशिमा पर परमाणु बम कब गिराया गया?",opts:["6 अगस्त 1945","9 अगस्त 1945","15 अगस्त 1945","2 सितंबर 1945"],ans:0,exp:"हिरोशिमा पर 6 अगस्त 1945 को 'लिटिल बॉय' परमाणु बम गिराया गया। 9 अगस्त को नागासाकी पर 'फैट मैन' गिराया गया।",hint:"6 अगस्त 1945"},
+{q:"नाटो (NATO) की स्थापना कब हुई?",opts:["1947","1948","1949","1950"],ans:2,exp:"नाटो (North Atlantic Treaty Organization) की स्थापना 4 अप्रैल 1949 को हुई। यह पश्चिमी देशों का सैन्य गठबंधन है।",hint:"1949"},
+{q:"चीन में साम्यवादी शासन कब स्थापित हुआ?",opts:["1947","1948","1949","1950"],ans:2,exp:"1 अक्टूबर 1949 को माओत्सेतुंग ने चीन की जनवादी गणराज्य की स्थापना की।",hint:"1949"},
+{q:"कोरियाई युद्ध कब हुआ?",opts:["1948-50","1950-53","1952-55","1953-56"],ans:1,exp:"कोरियाई युद्ध 1950-1953 तक चला। उत्तर और दक्षिण कोरिया के बीच इस युद्ध में अमेरिका और चीन ने भाग लिया।",hint:"1950-53"},
+{q:"सोवियत संघ का विघटन कब हुआ?",opts:["1989","1990","1991","1992"],ans:2,exp:"सोवियत संघ (USSR) का विघटन 25 दिसंबर 1991 को हुआ। इसके बाद 15 स्वतंत्र देश बने। शीत युद्ध का अंत हुआ।",hint:"1991"},
+{q:"बर्लिन की दीवार कब गिरी?",opts:["1988","1989","1990","1991"],ans:1,exp:"बर्लिन की दीवार 9 नवंबर 1989 को गिरी। यह पूर्वी और पश्चिमी जर्मनी को विभाजित करती थी।",hint:"1989"},
+{q:"नेल्सन मंडेला दक्षिण अफ्रीका के राष्ट्रपति कब बने?",opts:["1990","1992","1994","1996"],ans:2,exp:"नेल्सन मंडेला 1994 में दक्षिण अफ्रीका के प्रथम अश्वेत राष्ट्रपति बने। उन्होंने रंगभेद नीति के खिलाफ लड़ाई लड़ी।",hint:"1994"},
+{q:"प्रथम विश्व युद्ध की समाप्ति के बाद कौन सी संधि हुई?",opts:["पेरिस संधि","वर्साय की संधि","वियना संधि","लंदन संधि"],ans:1,exp:"प्रथम विश्व युद्ध के बाद 1919 में वर्साय की संधि हुई। इसमें जर्मनी को युद्ध का दोषी ठहराया गया।",hint:"वर्साय की संधि"},
+{q:"'शीत युद्ध' किनके बीच था?",opts:["अमेरिका-जापान","USSR-चीन","अमेरिका-USSR","NATO-Warsaw"],ans:2,exp:"शीत युद्ध (1947-1991) अमेरिका और सोवियत संघ के बीच था। यह वैचारिक युद्ध था — पूंजीवाद बनाम साम्यवाद।",hint:"अमेरिका-USSR"},
+{q:"'मार्शल प्लान' किस देश ने शुरू किया?",opts:["ब्रिटेन","फ्रांस","अमेरिका","सोवियत संघ"],ans:2,exp:"मार्शल प्लान 1948 में अमेरिका ने शुरू किया। द्वितीय विश्व युद्ध के बाद यूरोपीय देशों के पुनर्निर्माण के लिए आर्थिक सहायता दी गई।",hint:"अमेरिका"},
+{q:"विश्व व्यापार संगठन (WTO) की स्थापना कब हुई?",opts:["1990","1993","1995","1997"],ans:2,exp:"WTO (World Trade Organization) की स्थापना 1 जनवरी 1995 को हुई। इसने GATT की जगह ली।",hint:"1995"},
+{q:"'ऑपरेशन डेजर्ट स्टॉर्म' किस युद्ध से संबंधित है?",opts:["कोरिया युद्ध","वियतनाम युद्ध","खाड़ी युद्ध","अफगान युद्ध"],ans:2,exp:"ऑपरेशन डेजर्ट स्टॉर्म 1991 के खाड़ी युद्ध में इराक के विरुद्ध अमेरिका नेतृत्व वाली सेना का अभियान था।",hint:"खाड़ी युद्ध"},
+{q:"यूरोपीय संघ (EU) की स्थापना किस संधि से हुई?",opts:["रोम संधि","पेरिस संधि","मास्ट्रिक्ट संधि","लिस्बन संधि"],ans:2,exp:"यूरोपीय संघ (EU) की स्थापना 1992 की मास्ट्रिक्ट संधि से हुई। यह 1 नवंबर 1993 को लागू हुई।",hint:"मास्ट्रिक्ट संधि"},
+{q:"'माओवाद' किस देश की विचारधारा है?",opts:["रूस","क्यूबा","चीन","उत्तर कोरिया"],ans:2,exp:"माओवाद चीन की विचारधारा है जो माओ त्सेतुंग के विचारों पर आधारित है। यह मार्क्सवाद-लेनिनवाद का चीनी संस्करण है।",hint:"चीन"},
+{q:"इजरायल राज्य की स्थापना कब हुई?",opts:["1946","1947","1948","1949"],ans:2,exp:"इजरायल की स्थापना 14 मई 1948 को हुई। इसके अगले दिन से अरब-इजरायल युद्ध शुरू हो गया।",hint:"1948"},
+{q:"क्यूबा मिसाइल संकट कब हुआ?",opts:["1960","1961","1962","1963"],ans:2,exp:"क्यूबा मिसाइल संकट अक्टूबर 1962 में हुआ। सोवियत संघ ने क्यूबा में परमाणु मिसाइलें तैनात कीं जिससे अमेरिका-USSR टकराव हुआ।",hint:"1962"},
+{q:"वियतनाम युद्ध कब समाप्त हुआ?",opts:["1970","1972","1973","1975"],ans:3,exp:"वियतनाम युद्ध 30 अप्रैल 1975 को समाप्त हुआ। साइगॉन पर उत्तरी वियतनाम का कब्जा हो गया और अमेरिका को पीछे हटना पड़ा।",hint:"1975"},
+{q:"'अरब स्प्रिंग' क्या था?",opts:["खेल आयोजन","क्रांतिकारी आंदोलन","शांति समझौता","व्यापार संधि"],ans:1,exp:"अरब स्प्रिंग (2010-2012) अरब देशों में हुआ क्रांतिकारी आंदोलन था। ट्यूनीशिया से शुरू होकर मिस्र, लीबिया, सीरिया तक फैला।",hint:"क्रांतिकारी आंदोलन"},
+{q:"'9/11' हमला कब हुआ?",opts:["11 सितंबर 2000","11 सितंबर 2001","11 सितंबर 2002","9 नवंबर 2001"],ans:1,exp:"11 सितंबर 2001 को अल-कायदा ने अमेरिका के वर्ल्ड ट्रेड सेंटर और पेंटागन पर हमला किया। लगभग 3000 लोग मारे गए।",hint:"11 सितंबर 2001"},
+{q:"ब्रिटेन ने EU छोड़ने का निर्णय कब लिया?",opts:["2014","2015","2016","2017"],ans:2,exp:"जून 2016 के जनमत संग्रह में ब्रिटेन ने EU छोड़ने (Brexit) का निर्णय लिया। 31 जनवरी 2020 को ब्रिटेन EU से बाहर हुआ।",hint:"2016"},
+{q:"नेपोलियन बोनापार्ट की अंतिम हार कहाँ हुई?",opts:["लीपजिग","ऑस्टरलिट्ज","वाटरलू","मास्को"],ans:2,exp:"नेपोलियन की अंतिम हार 18 जून 1815 को वाटरलू (बेल्जियम) में हुई। इसके बाद उन्हें सेंट हेलेना द्वीप निर्वासित किया गया।",hint:"वाटरलू"},
+{q:"औद्योगिक क्रांति सबसे पहले किस देश में हुई?",opts:["फ्रांस","जर्मनी","इंग्लैंड","अमेरिका"],ans:2,exp:"औद्योगिक क्रांति सबसे पहले 18वीं सदी में इंग्लैंड में हुई। भाप इंजन के आविष्कार ने इसे गति दी।",hint:"इंग्लैंड"},
+{q:"'लीग ऑफ नेशंस' की स्थापना कब हुई?",opts:["1918","1919","1920","1921"],ans:2,exp:"लीग ऑफ नेशंस की स्थापना 10 जनवरी 1920 को हुई। यह प्रथम विश्व युद्ध के बाद विश्व शांति के लिए बनी अंतरराष्ट्रीय संस्था थी।",hint:"1920"},
+{q:"माओ त्सेतुंग ने 'लॉन्ग मार्च' कब किया?",opts:["1932","1933","1934","1935"],ans:2,exp:"माओ त्सेतुंग के नेतृत्व में चीनी कम्युनिस्टों ने 1934-35 में 'लॉन्ग मार्च' किया। 12500 किमी की यह यात्रा इतिहास में प्रसिद्ध है।",hint:"1934"}
+]
+};
+</script>
+};
+</script>
+<script>
+var cQ=[],cI=0,cor=0,wrg=0,skp=0;
+var tInt=null,tLeft=30,tTot=0,cTopic='all';
+var bmarks=[],answered=false,hintUsed=false;
+
+var tNames={
+  all:'History — सभी Topics',
+  ancient:'Ancient History (प्राचीन)',
+  medieval:'Medieval History (मध्यकाल)',
+  modern:'Modern History (आधुनिक)',
+  mp_history:'MP History (MP इतिहास)',
+  freedom:'Freedom Struggle (स्वतंत्रता)',
+  world:'World History (विश्व)'
+};
+
+function startQuiz(t){
+  cTopic=t;
+  answered=false;hintUsed=false;
+  if(t==='all'){
+    cQ=[];
+    Object.keys(DB).forEach(function(k){
+      DB[k].forEach(function(q){cQ.push(q);});
+    });
+  } else {
+    cQ=DB[t]?DB[t].slice():[];
+  }
+  cQ=sfl(cQ);
+  cI=0;cor=0;wrg=0;skp=0;tTot=0;
+  document.getElementById('qo').style.display='flex';
+  document.body.style.overflow='hidden';
+  document.getElementById('qtname').textContent=tNames[t]||'History Quiz';
+  loadQ();
+}
+
+function sfl(a){
+  var arr=a.slice();
+  for(var i=arr.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;
+  }
+  return arr;
+}
+
+function loadQ(){
+  if(cI>=cQ.length){showResult();return;}
+  answered=false;hintUsed=false;
+  var q=cQ[cI];
+  var pct=cI/cQ.length*100;
+  document.getElementById('pf').style.width=pct+'%';
+  document.getElementById('pt').textContent='Question '+(cI+1)+' of '+cQ.length;
+  document.getElementById('qnum').textContent='Q.'+(cI+1);
+  document.getElementById('qtext').textContent=q.q;
+  document.getElementById('sc').textContent=cor;
+  document.getElementById('sw2').textContent=wrg;
+  document.getElementById('sk').textContent=skp;
+  document.getElementById('nav-correct').textContent=cor;
+  document.getElementById('nav-wrong').textContent=wrg;
+
+  var idx=[0,1,2,3];
+  for(var i=3;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var tmp=idx[i];idx[i]=idx[j];idx[j]=tmp;
+  }
+  var labs=['A','B','C','D'];
+  for(var i=0;i<4;i++){
+    var b=document.getElementById('o'+i);
+    b.textContent=labs[i]+') '+q.opts[idx[i]];
+    b.className='opt';
+    b.disabled=false;
+    b.setAttribute('data-idx',idx[i]);
+  }
+  document.getElementById('ebox').style.display='none';
+  document.getElementById('hbox').style.display='none';
+  document.getElementById('nxt').style.display='none';
+  document.getElementById('etext').textContent='';
+  clearTimer();startTimer();
+}
+
+function selAns(bi){
+  if(answered)return;
+  answered=true;clearTimer();
+  var q=cQ[cI];
+  var btn=document.getElementById('o'+bi);
+  var sel=parseInt(btn.getAttribute('data-idx'));
+  for(var i=0;i<4;i++){
+    var b=document.getElementById('o'+i);
+    b.disabled=true;
+    if(parseInt(b.getAttribute('data-idx'))===q.ans){
+      b.classList.add('correct');
+    }
+  }
+  if(sel===q.ans){
+    cor++;playSound('correct');
+    btn.classList.add('correct');
+  } else {
+    btn.classList.add('wrong');
+    wrg++;playSound('wrong');
+  }
+  document.getElementById('etext').textContent=q.exp;
+  document.getElementById('ebox').style.display='block';
+  document.getElementById('nxt').style.display='block';
+  document.getElementById('sc').textContent=cor;
+  document.getElementById('sw2').textContent=wrg;
+  document.getElementById('nav-correct').textContent=cor;
+  document.getElementById('nav-wrong').textContent=wrg;
+}
+
+function nextQ(){cI++;loadQ();}
+
+function skipQ(){
+  if(answered){nextQ();return;}
+  answered=true;skp++;clearTimer();
+  var q=cQ[cI];
+  for(var i=0;i<4;i++){
+    var b=document.getElementById('o'+i);
+    b.disabled=true;
+    if(parseInt(b.getAttribute('data-idx'))===q.ans){
+      b.classList.add('correct');
+    }
+  }
+  document.getElementById('etext').textContent='⏭️ Skip किया — '+q.exp;
+  document.getElementById('ebox').style.display='block';
+  document.getElementById('nxt').style.display='block';
+  document.getElementById('sk').textContent=skp;
+}
+
+function showHint(){
+  if(answered||hintUsed)return;
+  hintUsed=true;
+  var hb=document.getElementById('hbox');
+  hb.textContent='💡 Hint: '+cQ[cI].hint;
+  hb.style.display='block';
+}
+
+function bookmarkQ(){
+  var q=cQ[cI];
+  var exists=false;
+  for(var i=0;i<bmarks.length;i++){
+    if(bmarks[i].q===q.q){exists=true;break;}
+  }
+  if(!exists){
+    bmarks.push(q);
+    showToast('🔖 Bookmark हो गया!');
+  } else {
+    showToast('⚠️ पहले से Bookmark है!');
+  }
+}
+
+function startTimer(){
+  tLeft=30;updateTimer();
+  tInt=setInterval(function(){
+    tLeft--;tTot++;
+    updateTimer();
+    if(tLeft<=0){clearTimer();skipQ();}
+  },1000);
+}
+
+function updateTimer(){
+  document.getElementById('tnum').textContent=tLeft;
+  var box=document.getElementById('tbox');
+  if(tLeft<=10){
+    box.classList.add('danger');
+  } else {
+    box.classList.remove('danger');
+  }
+}
+
+function clearTimer(){
+  if(tInt){clearInterval(tInt);tInt=null;}
+}
+
+function quitQ(){
+  clearTimer();
+  document.getElementById('qo').style.display='none';
+  document.body.style.overflow='';
+}
+
+function showResult(){
+  clearTimer();
+  document.getElementById('qo').style.display='none';
+  var tot=cor+wrg+skp;
+  var pct=tot>0?Math.round(cor/tot*100):0;
+  var emoji,title,msg;
+  if(pct>=90){
+    emoji='🏆';title='इतिहास विशेषज्ञ!';
+    msg='वाह! आपकी तैयारी बेमिसाल है। MP Police SI पक्का! 🌟';
+  } else if(pct>=75){
+    emoji='🥇';title='बहुत शानदार!';
+    msg='उत्कृष्ट प्रदर्शन! कमजोर topics एक बार और दोहराओ। 📚';
+  } else if(pct>=60){
+    emoji='🥈';title='अच्छा प्रयास!';
+    msg='ठीक है! जिन topics में गलती हुई उन्हें फिर से पढ़ो। 📖';
+  } else if(pct>=40){
+    emoji='🥉';title='और मेहनत करो!';
+    msg:'रोज इतिहास पढ़ो। Dates और Facts याद करो। 💪';
+  } else {
+    emoji='😤';title='हार मत मानो!';
+    msg='शुरुआत हो गई! रोज practice करते रहो। मेहनत रंग लाएगी। 🔥';
+  }
+  document.getElementById('remoji').textContent=emoji;
+  document.getElementById('rtitle').textContent=title;
+  document.getElementById('rscore').textContent=pct+'%';
+  document.getElementById('rrc').textContent=cor;
+  document.getElementById('rrw').textContent=wrg;
+  document.getElementById('rrs').textContent=skp;
+  document.getElementById('rrt').textContent=tTot;
+  document.getElementById('rmsg').textContent=msg;
+  document.getElementById('ro').style.display='flex';
+  document.body.style.overflow='hidden';
+  updateBK();
+}
+
+function retryQ(){
+  document.getElementById('ro').style.display='none';
+  document.body.style.overflow='';
+  startQuiz(cTopic);
+}
+
+function closeR(){
+  document.getElementById('ro').style.display='none';
+  document.body.style.overflow='';
+  document.getElementById('topics').scrollIntoView({behavior:'smooth'});
+}
+
+function updateBK(){
+  var sec=document.getElementById('bk-sec');
+  var list=document.getElementById('bk-list');
+  if(!bmarks.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  list.innerHTML='';
+  bmarks.forEach(function(b,i){
+    var c=document.createElement('div');
+    c.className='bk-card';
+    c.innerHTML='<div class="bq">Q.'+(i+1)+') '+b.q+'</div>'
+      +'<div class="ba">✅ सही उत्तर: '+b.opts[b.ans]+'</div>'
+      +'<div class="be">📖 '+b.exp+'</div>';
+    list.appendChild(c);
+  });
+}
+
+function clearBK(){
+  bmarks=[];
+  document.getElementById('bk-sec').style.display='none';
+  showToast('🗑️ Bookmarks हटा दिए!');
+}
+
+function playSound(type){
+  try{
+    var ctx=new(window.AudioContext||window.webkitAudioContext)();
+    var o=ctx.createOscillator();
+    var g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    if(type==='correct'){
+      o.frequency.setValueAtTime(523,ctx.currentTime);
+      o.frequency.setValueAtTime(659,ctx.currentTime+0.1);
+      o.frequency.setValueAtTime(784,ctx.currentTime+0.2);
+      o.frequency.setValueAtTime(1047,ctx.currentTime+0.3);
+    } else {
+      o.frequency.setValueAtTime(350,ctx.currentTime);
+      o.frequency.setValueAtTime(220,ctx.currentTime+0.15);
+      o.frequency.setValueAtTime(180,ctx.currentTime+0.3);
+    }
+    g.gain.setValueAtTime(0.15,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.5);
+    o.start(ctx.currentTime);
+    o.stop(ctx.currentTime+0.5);
+  }catch(e){}
+}
+
+function showToast(msg){
+  var old=document.getElementById('toast');
+  if(old)old.remove();
+  var t=document.createElement('div');
+  t.id='toast';
+  t.textContent=msg;
+  t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);'
+    +'background:rgba(20,18,12,0.97);border:1px solid rgba(201,168,76,0.5);'
+    +'color:#F5E6A3;padding:13px 26px;border-radius:10px;font-size:13px;font-weight:600;'
+    +'z-index:9999;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,0.6);'
+    +'animation:fadeIn 0.3s ease';
+  document.body.appendChild(t);
+  setTimeout(function(){
+    t.style.opacity='0';t.style.transition='opacity 0.4s';
+    setTimeout(function(){if(t.parentNode)t.remove();},400);
+  },2200);
+}
+
+/* SCROLL PROGRESS BAR */
+var sbar=document.createElement('div');
+sbar.style.cssText='position:fixed;top:0;left:0;height:3px;width:0%;'
+  +'background:linear-gradient(90deg,#A07830,#C9A84C,#F5E6A3);'
+  +'z-index:9999;transition:width 0.1s;pointer-events:none;'
+  +'box-shadow:0 0 8px rgba(201,168,76,0.6)';
+document.body.appendChild(sbar);
+window.addEventListener('scroll',function(){
+  var s=window.scrollY;
+  var h=document.documentElement.scrollHeight-window.innerHeight;
+  sbar.style.width=(h>0?(s/h*100):0)+'%';
+});
+
+/* SCROLL TO TOP */
+var topBtn=document.createElement('button');
+topBtn.innerHTML='▲';
+topBtn.title='ऊपर जाओ';
+topBtn.style.cssText='position:fixed;bottom:24px;right:24px;width:46px;height:46px;'
+  +'border-radius:50%;background:linear-gradient(135deg,#A07830,#C9A84C);'
+  +'color:#0a0a0a;border:none;font-size:16px;font-weight:900;cursor:pointer;'
+  +'display:none;align-items:center;justify-content:center;'
+  +'box-shadow:0 6px 20px rgba(201,168,76,0.5);z-index:998;'
+  +'touch-action:manipulation;transition:all 0.3s';
+document.body.appendChild(topBtn);
+window.addEventListener('scroll',function(){
+  topBtn.style.display=window.scrollY>300?'flex':'none';
+});
+topBtn.onmouseenter=function(){this.style.transform='translateY(-3px) scale(1.1)';};
+topBtn.onmouseleave=function(){this.style.transform='';};
+topBtn.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+
+/* WELCOME TOAST */
+window.addEventListener('load',function(){
+  setTimeout(function(){
+    showToast('📜 History Quiz में आपका स्वागत है! 🇮🇳');
+  },700);
+});
+</script>
+</body>
+</html>
